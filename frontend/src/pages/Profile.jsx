@@ -529,7 +529,7 @@ export default function Profile() {
                                 onMouseOver={(e) => { e.currentTarget.style.background = 'var(--color-primary)'; e.currentTarget.style.color = 'white'; }}
                                 onMouseOut={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--color-primary)'; }}
                               >
-                                Track
+                                View Details
                               </button>
                             )}
                           </div>
