@@ -1,0 +1,91 @@
+/* === Shared header styles for Home / About / Contact === */
+
+header {
+    background: linear-gradient(135deg, #2F5233 0%, #3d6b42 100%);
+    padding: 20px 50px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-icon {
+    width: 50px;
+    height: 50px;
+}
+
+.brand-text h1 {
+    font-family: 'Georgia', serif;
+    font-size: 28px;
+    color: white;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.brand-text p {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-style: italic;
+    letter-spacing: 1px;
+}
+
+/* Navigation Styles */
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 35px;
+}
+
+nav ul li a {
+    color: rgba(255, 255, 255, 0.95);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 8px 15px;
+    border-radius: 5px;
+}
+
+nav ul li a:hover,
+nav ul li a.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+.header-icons {
+    display: flex;
+    gap: 25px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.icon-btn:hover {
+    transform: scale(1.1);
+}
+
+.icon-btn svg {
+    fill: rgba(255, 255, 255, 0.9);
+    transition: fill 0.3s ease;
+}
+
+.icon-btn:hover svg {
+    fill: white;
+}
+
+

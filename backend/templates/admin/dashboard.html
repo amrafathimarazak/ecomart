@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ECOMART</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2F5233;
+            --primary-dark: #1e3621;
+            --secondary: #B1D8B7;
+            --accent: #F4E8C1;
+            --light: #f8f9fa;
+            --dark: #333;
+            --danger: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            list-style: none;
+            flex: 1;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-links svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-info .num {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        /* Quick Actions */
+        .actions-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #444;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            background: white;
+            border: 1px solid #eee;
+            padding: 3.5rem 2rem;
+            /* Even larger vertical padding */
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 1.25rem;
+            /* Larger text */
+            font-weight: 700;
+            transition: 0.2s;
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--secondary);
+        }
+
+        /* Utilities */
+        .logout {
+            color: #f87171 !important;
+            margin-top: auto;
+        }
+
+        .logout:hover {
+            background: rgba(248, 113, 113, 0.1) !important;
+            color: #ef4444 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                ECOMART <span style="font-weight:300; font-size:0.8em; opacity:0.7; margin-left:5px">ADMIN</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('admin_dashboard') }}" class="active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        Dashboard
+                    </a></li>
+                <li><a href="{{ url_for('admin_orders') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Orders
+                    </a></li>
+                <li><a href="{{ url_for('admin_customers') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        Customers
+                    </a></li>
+                <li><a href="{{ url_for('admin_staff') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 7h-9" />
+                            <path d="M14 17H5" />
+                            <circle cx="17" cy="17" r="3" />
+                            <circle cx="7" cy="7" r="3" />
+                        </svg>
+                        Staff
+                    </a></li>
+                <li><a href="{{ url_for('admin_products') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                        Products
+                    </a></li>
+                <li><a href="{{ url_for('admin_feedbacks') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                        Feedbacks
+                    </a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Logout
+                    </a></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            <header class="header">
+                <h1>Overview</h1>
+                <div style="font-size:0.9rem; color:#666;">Welcome, Admin</div>
+            </header>
+
+            <section class="stats">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Customers</h3>
+                        <div class="num">{{ stats.customers }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                        </svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Staff Members</h3>
+                        <div class="num">{{ stats.staff }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M20 7h-9" />
+                            <circle cx="7" cy="7" r="3" />
+                        </svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Products</h3>
+                        <div class="num">{{ stats.products }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                        </svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Active Vendors</h3>
+                        <div class="num">{{ stats.vendors }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4 8 4v14" />
+                            <path d="M17 21v-8H7v8" />
+                        </svg></div>
+                </div>
+                <!-- New Sales Analytics Card -->
+                <div class="stat-card" style="border-bottom-color: #f59e0b;">
+                    <div class="stat-info">
+                        <h3>Total Sales</h3>
+                        <div class="num" id="salesAmount">Loading...</div>
+                    </div>
+                    <div class="stat-icon" style="background: #fef3c7; color: #f59e0b;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sales Filters Section -->
+            <section class="mb-5"
+                style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="font-size: 1.25rem; color: #444; margin: 0;">Sales Overview</h2>
+                    <div class="btn-group" role="group" aria-label="Sales Filters">
+                        <button type="button" class="sales-filter-btn active-filter" data-period="all"
+                            style="padding: 6px 12px; border: 1px solid #ddd; background: var(--primary); color: white; border-radius: 4px 0 0 4px; cursor: pointer;">All
+                            Time</button>
+                        <button type="button" class="sales-filter-btn" data-period="monthly"
+                            style="padding: 6px 12px; border: 1px solid #ddd; border-left: none; background: white; color: #555; cursor: pointer;">Monthly</button>
+                        <button type="button" class="sales-filter-btn" data-period="weekly"
+                            style="padding: 6px 12px; border: 1px solid #ddd; border-left: none; background: white; color: #555; cursor: pointer;">Weekly</button>
+                        <button type="button" class="sales-filter-btn" data-period="daily"
+                            style="padding: 6px 12px; border: 1px solid #ddd; border-left: none; background: white; color: #555; border-radius: 0 4px 4px 0; cursor: pointer;">Daily</button>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;" id="salesLabel">Total revenue from all
+                    completed orders.</p>
+
+                <h3 style="font-size: 1.1rem; color: #333; margin-bottom: 0.75rem;">Delivered Orders in Period</h3>
+                <div style="overflow-x: auto; background: white; border: 1px solid #eee; border-radius: 8px;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                        <thead style="background: #f8f9fa;">
+                            <tr>
+                                <th
+                                    style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
+                                    Order ID</th>
+                                <th
+                                    style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
+                                    Date</th>
+                                <th
+                                    style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
+                                    Customer</th>
+                                <th
+                                    style="padding: 12px 16px; text-align: right; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
+                                    Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveredTableBody">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 20px; color: #999;">Loading
+                                    orders...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="actions-section">
+                <h2>Quick Management</h2>
+                <div class="actions-grid">
+                    <a href="{{ url_for('admin_orders') }}" class="action-btn" style="border-color: var(--secondary);">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Manage Orders
+                    </a>
+                    <a href="{{ url_for('admin_products') }}" class="action-btn">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 5v14" />
+                            <path d="M5 12h14" />
+                        </svg>
+                        Add / Manage Products
+                    </a>
+                    <a href="{{ url_for('admin_staff') }}" class="action-btn">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="8.5" cy="7" r="4" />
+                            <line x1="20" y1="8" x2="20" y2="14" />
+                            <line x1="23" y1="11" x2="17" y2="11" />
+                        </svg>
+                        Add Staff
+                    </a>
+                    <a href="{{ url_for('admin_customers') }}" class="action-btn">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                        </svg>
+                        View Customers
+                    </a>
+                    <a href="{{ url_for('admin_vendors') }}" class="action-btn">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4 8 4v14" />
+                            <path d="M17 21v-8H7v8" />
+                        </svg>
+                        View Vendors
+                    </a>
+                    <a href="{{ url_for('admin_feedbacks') }}" class="action-btn">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                        Review Feedback
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fetchSales = (period) => {
+                document.getElementById('salesAmount').innerText = '...';
+                const el = document.getElementById('salesAmount');
+                const tbody = document.getElementById('deliveredTableBody');
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: #999;">Fetching records...</td></tr>';
+
+                fetch(`/api/admin/sales?period=${period}`, { credentials: 'include' })
+                    .then(res => res.json())
+                    .then(data => {
+                        el.innerText = '₹' + parseFloat(data.total_sales).toFixed(2);
+
+                        // Populate Table
+                        if (data.delivered_list && data.delivered_list.length > 0) {
+                            tbody.innerHTML = data.delivered_list.map(order => `
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 12px 16px;">#${order.order_id}</td>
+                                    <td style="padding: 12px 16px;">${new Date(order.date).toLocaleDateString()}</td>
+                                    <td style="padding: 12px 16px; font-weight: 500;">${order.customer}</td>
+                                    <td style="padding: 12px 16px; text-align: right; color: var(--primary); font-weight: 600;">₹${parseFloat(order.amount).toFixed(2)}</td>
+                                </tr>
+                            `).join('');
+                        } else {
+                            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: #999;">No delivered orders in this period.</td></tr>';
+                        }
+
+                        // Update descriptions based on period
+                        const labelEl = document.getElementById('salesLabel');
+                        if (period === 'daily') labelEl.innerText = "Revenue for today.";
+                        else if (period === 'weekly') labelEl.innerText = "Revenue for the current week.";
+                        else if (period === 'monthly') labelEl.innerText = "Revenue for the current month.";
+                        else labelEl.innerText = "Total revenue from all completed orders.";
+                    })
+                    .catch(err => {
+                        console.error('Error fetching sales:', err);
+                        el.innerText = 'Error';
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: #dc3545;">Failed to load order data.</td></tr>';
+                    });
+            };
+
+            // Initial fetch
+            fetchSales('all');
+
+            // Set up button listeners
+            const buttons = document.querySelectorAll('.sales-filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Update active styling
+                    buttons.forEach(b => {
+                        b.style.background = 'white';
+                        b.style.color = '#555';
+                        b.classList.remove('active-filter');
+                    });
+
+                    e.target.style.background = 'var(--primary)';
+                    e.target.style.color = 'white';
+                    e.target.classList.add('active-filter');
+
+                    // Fetch new data
+                    fetchSales(e.target.dataset.period);
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

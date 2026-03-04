@@ -1,0 +1,51 @@
+﻿python : Traceback (most 
+recent call last):
+At line:1 char:1
++ python ../backend/app.py 
+2>&1 | Out-File -FilePath 
+../backend/startup ...
++ 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : 
+    NotSpecified: (Traceback  
+   (most recent call last):   
+ :String) [], RemoteExcept    
+ion
+    + FullyQualifiedErrorId : 
+    NativeCommandError
+ 
+  File "C:\Users\HP\ecomart\ba
+ckend\app.py", line 1314, in 
+<module>
+    @app.route('/courier/dashb
+oard')
+     ~~~~~~~~~^^^^^^^^^^^^^^^^
+^^^^^^
+  File "C:\Users\HP\AppData\Lo
+cal\Programs\Python\Python313\
+Lib\site-packages\flask\sansio
+\scaffold.py", line 362, in 
+decorator
+    self.add_url_rule(rule, 
+endpoint, f, **options)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Lo
+cal\Programs\Python\Python313\
+Lib\site-packages\flask\sansio
+\scaffold.py", line 47, in 
+wrapper_func
+    return f(self, *args, 
+**kwargs)
+  File "C:\Users\HP\AppData\Lo
+cal\Programs\Python\Python313\
+Lib\site-packages\flask\sansio
+\app.py", line 657, in 
+add_url_rule
+    raise AssertionError(
+    ...<2 lines>...
+    )
+AssertionError: View function 
+mapping is overwriting an 
+existing endpoint function: 
+courier_dashboard

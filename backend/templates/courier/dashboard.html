@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Courier Dashboard - ECOMART</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2F5233;
+            --primary-dark: #1e3621;
+            --secondary: #B1D8B7;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .nav-links svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .main {
+            margin-left: 240px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .courier-header {
+            background: linear-gradient(135deg, var(--primary), #3d6b41);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border-left: 4px solid var(--primary);
+        }
+
+        .delivery-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1rem;
+            border-left: 4px solid #f59e0b;
+            transition: transform 0.15s;
+        }
+
+        .delivery-card:hover {
+            transform: translateX(4px);
+        }
+
+        .delivery-card.done {
+            border-left-color: #10b981;
+            opacity: 0.85;
+        }
+
+        .badge-assigned {
+            background: #fde68a;
+            color: #92400e;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .badge-delivered {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .btn-deliver {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-deliver:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="3" width="15" height="13" />
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                    <circle cx="5.5" cy="18.5" r="2.5" />
+                    <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                ECOMART <span style="font-weight:300;font-size:0.75em;opacity:0.7;margin-left:4px">COURIER</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('courier_dashboard') }}" class="active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        My Deliveries</a></li>
+            </ul>
+            <a href="{{ url_for('logout') }}"
+                style="display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;border-radius:8px;color:#f87171;margin-top:auto;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                Logout</a>
+        </aside>
+
+        <main class="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                <p>{{ message }}</p><button class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}{% endif %}
+            {% endwith %}
+
+            <div class="courier-header">
+                <h2 style="margin:0; font-size:1.6rem;">Welcome, {{ courier_name }}! 👋</h2>
+                <p style="margin:0.5rem 0 0; opacity:0.85;">Here are your assigned deliveries.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <h6 class="text-muted mb-1">Pending</h6>
+                        <h2 class="fw-bold" style="color:#f59e0b; margin:0;">{{ pending|length }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card" style="border-left-color: #10b981;">
+                        <h6 class="text-muted mb-1">Delivered</h6>
+                        <h2 class="fw-bold" style="color:#10b981; margin:0;">{{ done|length }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card" style="border-left-color: #6366f1;">
+                        <h6 class="text-muted mb-1">Total Assigned</h6>
+                        <h2 class="fw-bold" style="color:#6366f1; margin:0;">{{ (pending|length) + (done|length) }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-3" style="color:var(--primary);">🚚 Pending Deliveries</h4>
+            {% if pending %}
+            {% for d in pending %}
+            <div class="delivery-card">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="fw-bold" style="font-size:1.05rem;">Order #{{ d.cart_id }}</span>
+                            <span class="badge-assigned">{{ d.delivery_status or 'Assigned' }}</span>
+                        </div>
+                        <p class="mb-1 text-muted" style="font-size:0.9rem;"><strong>Customer:</strong> {{
+                            d.customer_name }} &nbsp;·&nbsp; 📞 {{ d.cust_phone }}</p>
+                        {% if d.delivery_address %}
+                        <p class="mb-1 text-muted" style="font-size:0.9rem;"><strong>Address:</strong> {{
+                            d.delivery_address }}</p>
+                        {% endif %}
+                        <p class="mb-0 text-muted" style="font-size:0.85rem;">Assigned: {{ d.assigndate }} &nbsp;·&nbsp;
+                            Amount: <strong>₹{{ "%.2f"|format(d.totalamount) }}</strong></p>
+                    </div>
+                    <form action="{{ url_for('courier_mark_delivered') }}" method="POST"
+                        onsubmit="return confirm('Mark Order #{{ d.cart_id }} as Delivered?')">
+                        <input type="hidden" name="delivery_id" value="{{ d.delivery_id }}">
+                        <button type="submit" class="btn-deliver">Mark Delivered ✓</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-4 text-muted"
+                style="background:white; border-radius:12px; border:2px dashed #ddd;">
+                <p style="font-size:1.1rem; margin:0;">🎉 No pending deliveries! Great work.</p>
+            </div>
+            {% endif %}
+
+            {% if done %}
+            <h4 class="mt-4 mb-3" style="color:#10b981;">✅ Completed Deliveries</h4>
+            {% for d in done %}
+            <div class="delivery-card done">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="fw-bold">Order #{{ d.cart_id }}</span>
+                            <span class="badge-delivered">Delivered ✓</span>
+                        </div>
+                        <p class="mb-0 text-muted" style="font-size:0.88rem;">{{ d.customer_name }} &nbsp;·&nbsp; ₹{{
+                            "%.2f"|format(d.totalamount) }} &nbsp;·&nbsp; Assigned {{ d.assigndate }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

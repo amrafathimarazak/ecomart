@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Dashboard - ECOMART</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2F5233;
+            --primary-dark: #1e3621;
+            --secondary: #B1D8B7;
+            --accent: #F4E8C1;
+            --light: #f8f9fa;
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+        }
+
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .sidebar a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            padding: 10px 20px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar d-flex flex-column p-3" style="width: 260px;">
+            <h3 class="mb-4 ps-2">ECOMART</h3>
+            <a href="http://localhost:5173/" class="text-warning fw-bold mb-2">← Back to Home</a>
+            <a href="{{ url_for('customer_home') }}" class="active">My Account</a>
+            <a href="{{ url_for('customer_profile') }}">My Profile</a>
+            <a href="{{ url_for('customer_orders') }}">My Orders</a>
+            <a href="{{ url_for('customer_feedback') }}">Feedback & Reviews</a>
+            <a href="{{ url_for('logout') }}" class="mt-auto text-danger">Logout</a>
+        </div>
+
+        <!-- Main -->
+        <div class="flex-grow-1 p-4">
+            <h2 class="mb-4">Welcome, {{ customer_name }}!</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 mb-3">
+                        <div class="card-body text-center">
+                            <h5>My Orders</h5>
+                            <p class="text-muted">Track and view your order history.</p>
+                            <a href="{{ url_for('customer_orders') }}" class="btn btn-outline-primary">View Orders</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 mb-3">
+                        <div class="card-body text-center">
+                            <h5>My Profile</h5>
+                            <p class="text-muted">Update your personal details.</p>
+                            <a href="{{ url_for('customer_profile') }}" class="btn btn-outline-primary">Edit Profile</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 mb-3">
+                        <div class="card-body text-center">
+                            <h5>Feedback</h5>
+                            <p class="text-muted">Rate your experience.</p>
+                            <a href="{{ url_for('customer_feedback') }}" class="btn btn-primary">Give
+                                Feedback</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

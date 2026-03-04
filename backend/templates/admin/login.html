@@ -1,0 +1,74 @@
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form.get('email').strip()
+        password = request.form.get('password')
+
+        try:
+            conn = mysql.connector.connect(**db_config)
+            # buffer the main login query
+            cursor = conn.cursor(dictionary=True, buffered=True)
+
+            cursor.execute(
+                "SELECT * FROM tbl_login WHERE email = %s AND password = %s",
+                (email, password)
+            )
+            login_row = cursor.fetchone()
+
+            if not login_row:
+                flash('Invalid email or password. Please try again.', 'danger')
+                cursor.close()
+                conn.close()
+                return redirect(url_for('login'))
+
+            session['login_id'] = login_row['login_id']
+            session['logintype'] = login_row['logintype']
+            session['email'] = email
+            logintype = login_row['logintype']
+
+            cursor.close()
+            conn.close()
+
+            if logintype == 'admin':
+                flash('Welcome, Admin!', 'success')
+                return redirect(url_for('admin_dashboard'))
+
+            elif logintype == 'staff':
+                conn = mysql.connector.connect(**db_config)
+                cursor = conn.cursor(dictionary=True)
+                cursor.execute(
+                    "SELECT * FROM tbl_staff WHERE login_id = %s",
+                    (login_row['login_id'],)
+                )
+                staff = cursor.fetchone()
+                session['staff_id'] = staff['staff_id'] if staff else None
+                session['staff_name'] = f"{staff['f_name']} {staff['l_name']}" if staff else 'Staff'
+                cursor.close()
+                conn.close()
+                flash(f"Welcome, {session['staff_name']}!", 'success')
+                return redirect(url_for('staff_dashboard'))
+
+            elif logintype == 'customer':
+                conn = mysql.connector.connect(**db_config)
+                cursor = conn.cursor(dictionary=True)
+                cursor.execute(
+                    "SELECT * FROM tbl_customer WHERE login_id = %s",
+                    (login_row['login_id'],)
+                )
+                customer = cursor.fetchone()
+                session['customer_id'] = customer['customer_id'] if customer else None
+                session['customer_name'] = f"{customer['cust_fname']} {customer['cust_lname']}" if customer else 'Customer'
+                cursor.close()
+                conn.close()
+                flash(f"Welcome, {session['customer_name']}!", 'success')
+                return redirect(url_for('customer_home'))
+
+            else:
+                flash('Unknown user type.', 'danger')
+                return redirect(url_for('login'))
+
+        except mysql.connector.Error as err:
+            flash(f'Database error: {err}', 'danger')
+            return redirect(url_for('login'))
+
+    return render_template('login.html')

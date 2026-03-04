@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Orders - ECOMART Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2F5233;
+            --primary-dark: #1e3621;
+            --secondary: #B1D8B7;
+            --accent: #F4E8C1;
+            --light: #f8f9fa;
+            --dark: #333;
+            --danger: #dc3545;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            list-style: none;
+            flex: 1;
+            padding-left: 0;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-links svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .logout {
+            color: #f87171 !important;
+            margin-top: auto;
+        }
+
+        .logout:hover {
+            background: rgba(248, 113, 113, 0.1) !important;
+            color: #ef4444 !important;
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-badge.Delivered {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.Shipped {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.Cancelled {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.ordered {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                ECOMART <span style="font-weight:300; font-size:0.8em; opacity:0.7; margin-left:5px">ADMIN</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('admin_dashboard') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        Dashboard
+                    </a></li>
+                <li><a href="{{ url_for('admin_orders') }}" class="active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Orders
+                    </a></li>
+                <li><a href="{{ url_for('admin_deliveries') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13" />
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                            <circle cx="5.5" cy="18.5" r="2.5" />
+                            <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        Deliveries
+                    </a></li>
+                <li><a href="{{ url_for('admin_customers') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        Customers
+                    </a></li>
+                <li><a href="{{ url_for('admin_staff') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 7h-9" />
+                            <path d="M14 17H5" />
+                            <circle cx="17" cy="17" r="3" />
+                            <circle cx="7" cy="7" r="3" />
+                        </svg>
+                        Staff
+                    </a></li>
+                <li><a href="{{ url_for('admin_products') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                        Products
+                    </a></li>
+                <li><a href="{{ url_for('admin_vendors') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4 8 4v14" />
+                            <path d="M17 21v-8H7v8" />
+                        </svg>
+                        Vendors
+                    </a></li>
+                <li><a href="{{ url_for('admin_feedbacks') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                        Feedback & Reviews
+                    </a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Logout
+                    </a></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Manage Orders</h2>
+                <div class="bg-white px-3 py-2 rounded shadow-sm border">
+                    Total Orders: <strong class="text-success">{{ orders|length }}</strong>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Order ID</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Total (₹)</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td class="ps-4 fw-medium text-muted">#{{ order.cart_id }}</td>
+                                <td>{{ order.createddate.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ order.cust_fname }} {{ order.cust_lname }}</td>
+                                <td class="fw-semibold">₹{{ "%.2f"|format(order.totalamount) }}</td>
+                                <td>
+                                    <span class="status-badge {{ order.status|default('ordered', true) }}">
+                                        {{ order.status|default('Pending', true) }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                        data-bs-target="#updateStatusModal{{ order.cart_id }}">
+                                        Update Status
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                        onclick="openAssignModal('{{ order.cart_id }}', '{{ order.assigned_courier_name or '' }}')"
+                                        title="Assign Courier">
+                                        {% if order.assigned_courier_name %}
+                                        🚚 Re-assign
+                                        {% else %}
+                                        + Assign Courier
+                                        {% endif %}
+                                    </button>
+                                    {% if order.assigned_courier_name %}
+                                    <span class="badge bg-info text-dark" style="font-size:0.78rem;">{{
+                                        order.assigned_courier_name }}</span>
+                                    {% endif %}
+
+                                    <!-- Update Status Modal -->
+                                    <div class="modal fade text-start" id="updateStatusModal{{ order.cart_id }}"
+                                        tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content border-0 shadow">
+                                                <div class="modal-header bg-light border-0">
+                                                    <h5 class="modal-title">Update Order #{{ order.cart_id }} Status
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                                </div>
+                                                <form action="{{ url_for('admin_update_order_status') }}" method="POST">
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="order_id"
+                                                            value="{{ order.cart_id }}">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Current Status</label>
+                                                            <input type="text" class="form-control bg-light"
+                                                                value="{{ order.status|default('ordered', true) }}"
+                                                                readonly>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="statusSelect" class="form-label">New
+                                                                Status</label>
+                                                            <select class="form-select" name="status" id="statusSelect"
+                                                                required>
+                                                                <option value="ordered" {% if order.status=='ordered'
+                                                                    %}selected{% endif %}>ordered</option>
+                                                                <option value="Shipped" {% if order.status=='Shipped'
+                                                                    %}selected{% endif %}>Shipped</option>
+                                                                <option value="Delivered" {% if
+                                                                    order.status=='Delivered' %}selected{% endif %}>
+                                                                    Delivered</option>
+                                                                <option value="Cancelled" {% if
+                                                                    order.status=='Cancelled' %}selected{% endif %}>
+                                                                    Cancelled</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer border-0">
+                                                        <button type="button" class="btn btn-light"
+                                                            data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-primary"
+                                                            style="background-color: var(--primary); border: none;">Save
+                                                            Changes</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    No orders found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Assign Courier Modal -->
+    <div class="modal fade" id="assignCourierModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 shadow">
+                <form action="{{ url_for('admin_assign_courier') }}" method="POST">
+                    <div class="modal-header bg-light border-0">
+                        <h5 class="modal-title">🚚 Assign Courier to Order <span id="assignOrderLabel"></span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="order_id" id="assignOrderId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Select Courier Partner</label>
+                            <select class="form-select" name="courier_id" required>
+                                <option value="">-- Choose a courier --</option>
+                                {% for c in couriers %}
+                                <option value="{{ c.courier_id }}">{{ c.courier_name }} ({{ c.courier_ph }})</option>
+                                {% endfor %}
+                            </select>
+                            {% if not couriers %}
+                            <div class="text-muted small mt-2">No couriers available. <a
+                                    href="{{ url_for('staff_couriers') }}">Add couriers here</a>.</div>
+                            {% endif %}
+                        </div>
+                        <div class="alert alert-info py-2 px-3 mb-0" style="font-size:0.88rem;">
+                            📦 Assigning a courier will also update the order status to <strong>Shipped</strong>.
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background: #2F5233; color: white;">Assign
+                            Courier</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openAssignModal(orderId, currentCourier) {
+            document.getElementById('assignOrderId').value = orderId;
+            document.getElementById('assignOrderLabel').textContent = '#' + orderId;
+            new bootstrap.Modal(document.getElementById('assignCourierModal')).show();
+        }
+    </script>
+</body>
+
+</html>
