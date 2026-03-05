@@ -308,9 +308,19 @@ def track_order(order_id):
         """, (order_id,))
         delivery_info = cursor.fetchone()
         
+        # Get order items
+        cursor.execute("""
+            SELECT cc.item_id, cc.quantity, cc.price, i.item_name, i.item_image 
+            FROM tbl_cartchild cc
+            JOIN tbl_item i ON cc.item_id = i.item_id
+            WHERE cc.cart_id = %s
+        """, (order_id,))
+        items = cursor.fetchall()
+        
         return jsonify({
             'order': order_info,
-            'delivery': delivery_info
+            'delivery': delivery_info,
+            'items': items
         }), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500

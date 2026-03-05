@@ -1,6 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 export default function Footer() {
+    const navigate = useNavigate();
+    const [email, setEmail] = useState('');
+
     return (
         <footer style={{ backgroundColor: 'var(--color-bg-footer)', color: 'var(--color-text-light)', padding: '4rem 0 2rem' }}>
             <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '3rem' }}>
@@ -44,10 +48,10 @@ export default function Footer() {
                     <p style={{ color: '#aaa', fontSize: '0.9rem', marginBottom: '1rem' }}>
                         Sign up for updates on new products and eco-tips.
                     </p>
-                    <div style={{ display: 'flex' }}>
-                        <input type="email" placeholder="Your email" style={{ padding: '0.8rem', border: 'none', borderRadius: '4px 0 0 4px', width: '100%' }} />
-                        <button style={{ backgroundColor: 'var(--color-primary)', color: 'white', padding: '0.8rem 1.2rem', borderRadius: '0 4px 4px 0' }}>Join</button>
-                    </div>
+                    <form style={{ display: 'flex' }} onSubmit={(e) => { e.preventDefault(); if (email) navigate('/eco-tips'); setEmail(''); window.scrollTo(0, 0); }}>
+                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Your email" style={{ padding: '0.8rem', border: 'none', borderRadius: '4px 0 0 4px', width: '100%', outline: 'none', color: '#333' }} />
+                        <button type="submit" style={{ backgroundColor: 'var(--color-primary)', border: 'none', cursor: 'pointer', color: 'white', padding: '0.8rem 1.2rem', borderRadius: '0 4px 4px 0', fontWeight: 'bold' }}>Join</button>
+                    </form>
                 </div>
 
             </div>

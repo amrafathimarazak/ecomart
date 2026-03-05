@@ -52,97 +52,71 @@ export default function Login() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: 'calc(100vh - 80px)' }}> {/* Subtract Navbar height roughly */}
+    <div style={{ display: 'flex', minHeight: 'calc(100vh - 80px)', backgroundColor: '#f9fbf9', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
 
-      {/* Left Side - Image/Brand */}
-      <div style={{
-        flex: 1,
-        backgroundColor: '#f0f0f0',
-        backgroundImage: 'url("https://images.unsplash.com/photo-1542601906990-24d4c16c3f6d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        display: 'none', // Hidden on mobile
-        '@media (min-width: 768px)': { display: 'block' } // Note: Inline styles don't support media queries easily, usually handled via CSS. 
-        // For simplicity in this "Inline Style" approach I'll just leave it visible on desktop-like logic via CSS if I could
-      }} className="hidden-mobile"> {/* Expecting a utility class or just responsive behavior handled via CSS usually. 
-                                         I'll add a style tag for this specific page responsiveness or just rely on flex wrapping */}
-      </div>
+      {/* Centered Form Container */}
+      <div style={{ width: '100%', maxWidth: '450px', backgroundColor: 'white', padding: '3rem 2rem', borderRadius: '12px', boxShadow: '0 8px 30px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
+        <h2 style={{ fontSize: '2rem', color: 'var(--color-primary)', marginBottom: '0.5rem', textAlign: 'center' }}>Welcome Back</h2>
+        <p style={{ color: '#666', marginBottom: '2rem', textAlign: 'center' }}>Log in to continue your sustainable journey.</p>
 
-      {/* Right Side - Form */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-        <div style={{ width: '100%', maxWidth: '400px' }}>
-          <h2 style={{ fontSize: '2rem', color: 'var(--color-primary)', marginBottom: '0.5rem' }}>Welcome Back</h2>
-          <p style={{ color: '#666', marginBottom: '2rem' }}>Log in to continue your sustainable journey.</p>
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-            <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#555' }}>Email Address</label>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.3rem', fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>Email Address</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value.trim())}
+              style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd', outline: 'none' }}
+              onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
+              onBlur={(e) => e.target.style.borderColor = '#ddd'}
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.3rem', fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>Password</label>
+            <div style={{ position: 'relative' }}>
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value.trim())}
-                style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd' }}
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                style={{ width: '100%', padding: '0.8rem', paddingRight: '2.5rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd', outline: 'none' }}
+                onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
+                onBlur={(e) => e.target.style.borderColor = '#ddd'}
                 required
+                minLength={8}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)',
+                  background: 'none', border: 'none', cursor: 'pointer', color: '#666'
+                }}
+              >
+                {showPassword ? '👁️' : '👁️‍🗨️'}
+              </button>
             </div>
-            <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#555' }}>Password</label>
-              <div style={{ position: 'relative' }}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  style={{ width: '100%', padding: '0.8rem', paddingRight: '2.5rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd' }}
-                  required
-                  minLength={8}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute',
-                    right: '10px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: '#666'
-                  }}
-                >
-                  {showPassword ? '👁️' : '👁️‍🗨️'}
-                </button>
-              </div>
-            </div>
+          </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', cursor: 'pointer' }}>
-                <input type="checkbox" /> Remember me
-              </label>
-              <Link to="/forgot-password" style={{ color: 'var(--color-primary)' }}>Forgot Password?</Link>
-            </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', cursor: 'pointer' }}>
+              <input type="checkbox" /> Remember me
+            </label>
+            <Link to="/forgot-password" style={{ color: 'var(--color-primary)' }}>Forgot Password?</Link>
+          </div>
 
-            <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', width: '100%' }}>
-              Log In
-            </button>
+          <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', width: '100%', padding: '0.8rem', fontSize: '1rem' }}>
+            Log In
+          </button>
 
-            {error && <p style={{ color: 'red', textAlign: 'center', marginTop: '1rem' }}>{error}</p>}
-          </form>
+          {error && <div style={{ color: '#dc2626', backgroundColor: '#fee2e2', padding: '0.8rem', borderRadius: '6px', textAlign: 'center', marginTop: '0.5rem', fontSize: '0.9rem' }}>{error}</div>}
+        </form>
 
-          <p style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.9rem', color: '#666' }}>
-            New to EcoMart? <Link to="/register" style={{ color: 'var(--color-primary)', fontWeight: '600' }}>Create an Account</Link>
-          </p>
-        </div>
+        <p style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.9rem', color: '#666', borderTop: '1px solid #eee', paddingTop: '1.5rem' }}>
+          New to EcoMart? <Link to="/register" style={{ color: 'var(--color-primary)', fontWeight: '600' }}>Create an Account</Link>
+        </p>
       </div>
 
-      <style>{`
-        @media (max-width: 768px) {
-            .hidden-mobile { display: none !important; }
-        }
-        @media (min-width: 769px) {
-            .hidden-mobile { display: block !important; }
-        }
-      `}</style>
     </div>
   );
 }

@@ -54,6 +54,18 @@ export default function Cart() {
                     <span style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>₹{item.item_price * item.quantity}</span>
                   </div>
                   <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>Unit Price: ₹{item.item_price}</span>
+                  {item.item_stock === 0 && (
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#ef4444', fontWeight: 'bold', padding: '4px 8px', background: '#fee2e2', borderRadius: '4px' }}>Out of Stock</span>
+                      <p style={{ fontSize: '0.8rem', color: '#ef4444', marginTop: '4px', marginBottom: 0 }}>Please remove this item to checkout.</p>
+                    </div>
+                  )}
+                  {item.item_stock > 0 && item.quantity > item.item_stock && (
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#f59e0b', fontWeight: 'bold', padding: '4px 8px', background: '#fef3c7', borderRadius: '4px' }}>Only {item.item_stock} left</span>
+                      <p style={{ fontSize: '0.8rem', color: '#f59e0b', marginTop: '4px', marginBottom: 0 }}>Please reduce quantity to checkout.</p>
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end' }}>
@@ -67,7 +79,8 @@ export default function Cart() {
                     <span style={{ padding: '0 0.5rem', fontSize: '0.9rem' }}>{item.quantity}</span>
                     <button
                       onClick={() => updateQuantity(item.item_id, item.quantity + 1)}
-                      style={{ padding: '0.25rem 0.75rem', background: 'none', border: 'none', cursor: 'pointer', color: '#555' }}
+                      style={{ padding: '0.25rem 0.75rem', background: 'none', border: 'none', cursor: item.item_stock !== undefined && item.quantity >= item.item_stock ? 'not-allowed' : 'pointer', color: item.item_stock !== undefined && item.quantity >= item.item_stock ? '#ccc' : '#555' }}
+                      disabled={item.item_stock !== undefined && item.quantity >= item.item_stock}
                     >+</button>
                   </div>
 
@@ -109,10 +122,24 @@ export default function Cart() {
             <span>₹{cartTotal}</span>
           </div>
 
+          {/* Validation to prevent checkout of OOS items */}
+          {cartItems.some(i => i.item_stock === 0 || i.quantity > i.item_stock) && (
+            <div style={{ padding: '0.8rem', backgroundColor: '#fee2e2', color: '#dc2626', borderRadius: '8px', fontSize: '0.9rem', marginBottom: '1rem', border: '1px solid #fca5a5' }}>
+              Your cart contains items that are out of stock or exceed available quantity. Please adjust your cart to proceed.
+            </div>
+          )}
+
           <button
             onClick={() => navigate('/checkout')}
             className="btn btn-primary"
-            style={{ width: '100%', padding: '1rem', fontSize: '1rem' }}
+            disabled={cartItems.some(i => i.item_stock === 0 || i.quantity > i.item_stock)}
+            style={{
+              width: '100%',
+              padding: '1rem',
+              fontSize: '1rem',
+              opacity: cartItems.some(i => i.item_stock === 0 || i.quantity > i.item_stock) ? 0.6 : 1,
+              cursor: cartItems.some(i => i.item_stock === 0 || i.quantity > i.item_stock) ? 'not-allowed' : 'pointer'
+            }}
           >
             Proceed to Checkout
           </button>

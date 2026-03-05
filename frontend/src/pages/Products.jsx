@@ -276,8 +276,11 @@ export default function Products() {
                                         </div>
                                         <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
                                             <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', color: 'var(--color-text-main)', fontWeight: '600' }}>{product.item_name}</h3>
-                                            <div style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>
-                                                ₹{product.item_price}
+                                            <div style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--color-text-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <span>₹{product.item_price}</span>
+                                                {product.item_stock === 0 && (
+                                                    <span style={{ fontSize: '0.75rem', color: '#ef4444', fontWeight: 'bold', padding: '2px 6px', background: '#fee2e2', borderRadius: '4px' }}>Out of Stock</span>
+                                                )}
                                             </div>
                                             <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', display: '-webkit-box', WebkitLineClamp: '2', WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: '1rem' }}>
                                                 {product.item_description || "Sustainable, ethical, and organic. Good for you and the planet."}

@@ -398,26 +398,31 @@ def admin_products():
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor(dictionary=True, buffered=True)
     
-    # Updated query to join with category table and product_categories
-    # Get all category names via the join table
-    cursor.execute("""
+    filter_type = request.args.get('filter')
+    where_clause = "WHERE i.item_stock < 10" if filter_type == 'low_stock' else ""
+    
+    cursor.execute(f"""
         SELECT i.*, 
                GROUP_CONCAT(DISTINCT cat.category_name SEPARATOR ', ') as category_names_str,
                GROUP_CONCAT(DISTINCT pc.category_id) as category_ids_str
         FROM tbl_item i
         LEFT JOIN tbl_product_categories pc ON i.item_id = pc.item_id
         LEFT JOIN tbl_category cat ON pc.category_id = cat.category_id
+        {where_clause}
         GROUP BY i.item_id
-        ORDER BY i.item_id DESC
+        ORDER BY {"i.item_stock ASC" if filter_type == 'low_stock' else "i.item_id DESC"}
     """)
     products = cursor.fetchall()
     
     cursor.execute("SELECT * FROM tbl_category")
     categories = cursor.fetchall()
     
+    cursor.execute("SELECT vendor_id, vendor_name FROM tbl_vendor")
+    vendors = cursor.fetchall()
+    
     cursor.close()
     conn.close()
-    return render_template('admin/products.html', products=products, categories=categories)
+    return render_template('admin/products.html', products=products, categories=categories, vendors=vendors)
 
 @app.route('/api/subcategories/<int:category_id>')
 def get_subcategories(category_id):
@@ -436,6 +441,7 @@ def admin_add_product():
         item_price = request.form.get('item_price')
         item_stock = request.form.get('item_stock')
         category_id = request.form.get('category_id') # Primary
+        vendor_id = request.form.get('vendor_id') # Vendor
         additional_category_ids = request.form.getlist('additional_category_ids') # Additional
         
         # Combine for tbl_product_categories
@@ -461,12 +467,12 @@ def admin_add_product():
             # Insert Product
             query = """
                 INSERT INTO tbl_item (
-                    item_name, item_price, item_stock, category_id, subcategory_id, description,
+                    item_name, item_price, item_stock, category_id, vendor_id, subcategory_id, description,
                     sustainability_description, packaging, origin, materials, product_care, end_of_life, buying_options
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """
             cursor.execute(query, (
-                item_name, item_price, item_stock, category_id, subcategory_id, description,
+                item_name, item_price, item_stock, category_id, vendor_id, subcategory_id, description,
                 sustainability, packaging, origin, materials, care, end_of_life, buying_options
             ))
             item_id = cursor.lastrowid
@@ -517,6 +523,7 @@ def admin_edit_product():
         item_stock = request.form.get('item_stock')
         
         category_id = request.form.get('category_id') # Primary
+        vendor_id = request.form.get('vendor_id') # Vendor
         additional_category_ids = request.form.getlist('additional_category_ids') # Additional
         all_category_ids = [category_id] + additional_category_ids if category_id else additional_category_ids
 
@@ -538,12 +545,12 @@ def admin_edit_product():
         try:
             query = """
                 UPDATE tbl_item SET 
-                    item_name=%s, item_price=%s, item_stock=%s, category_id=%s, subcategory_id=%s, description=%s,
+                    item_name=%s, item_price=%s, item_stock=%s, category_id=%s, vendor_id=%s, subcategory_id=%s, description=%s,
                     sustainability_description=%s, packaging=%s, origin=%s, materials=%s, product_care=%s, end_of_life=%s, buying_options=%s
                 WHERE item_id=%s
             """
             cursor.execute(query, (
-                item_name, item_price, item_stock, category_id, subcategory_id, description,
+                item_name, item_price, item_stock, category_id, vendor_id, subcategory_id, description,
                 sustainability, packaging, origin, materials, care, end_of_life, buying_options, item_id
             ))
             
@@ -862,11 +869,27 @@ def staff_dashboard():
     cursor.execute("SELECT COUNT(*) AS count FROM tbl_item WHERE item_stock < 10")
     low_stock = cursor.fetchone()['count']
 
+    cursor.execute("SELECT COUNT(*) AS count FROM tbl_customer")
+    total_customers = cursor.fetchone()['count']
+
+    cursor.execute("SELECT COUNT(*) AS count FROM tbl_staff")
+    total_staff = cursor.fetchone()['count']
+
+    cursor.execute("SELECT COUNT(*) AS count FROM tbl_item")
+    total_products = cursor.fetchone()['count']
+
+    cursor.execute("SELECT COUNT(*) AS count FROM tbl_vendor")
+    total_vendors = cursor.fetchone()['count']
+
     cursor.close()
     conn.close()
 
     stats = {
-        'low_stock_items': low_stock
+        'low_stock_items': low_stock,
+        'customers': total_customers,
+        'staff': total_staff,
+        'products': total_products,
+        'vendors': total_vendors
     }
 
     return render_template('staff/dashboard.html', stats=stats, staff_name=session.get('staff_name'))
@@ -876,13 +899,18 @@ def staff_dashboard():
 def staff_inventory():
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor(dictionary=True, buffered=True)
-    cursor.execute("""
+    
+    filter_type = request.args.get('filter')
+    where_clause = "WHERE i.item_stock < 10" if filter_type == 'low_stock' else ""
+    
+    cursor.execute(f"""
         SELECT i.*, 
                GROUP_CONCAT(DISTINCT cat.category_name SEPARATOR ', ') as category_names_str,
                GROUP_CONCAT(DISTINCT pc.category_id) as category_ids_str
         FROM tbl_item i
         LEFT JOIN tbl_product_categories pc ON i.item_id = pc.item_id
         LEFT JOIN tbl_category cat ON pc.category_id = cat.category_id
+        {where_clause}
         GROUP BY i.item_id
         ORDER BY i.item_stock ASC
     """)
@@ -891,9 +919,12 @@ def staff_inventory():
     cursor.execute("SELECT * FROM tbl_category")
     categories = cursor.fetchall()
     
+    cursor.execute("SELECT vendor_id, vendor_name FROM tbl_vendor")
+    vendors = cursor.fetchall()
+    
     cursor.close()
     conn.close()
-    return render_template('staff/inventory.html', items=items, categories=categories)
+    return render_template('staff/inventory.html', items=items, categories=categories, vendors=vendors)
 
 @app.route('/staff/inventory/add', methods=['POST'])
 @role_required('staff')
@@ -903,6 +934,7 @@ def staff_add_product():
         item_price = request.form.get('item_price')
         item_stock = request.form.get('item_stock')
         category_id = request.form.get('category_id')
+        vendor_id = request.form.get('vendor_id')
         subcategory_id = request.form.get('subcategory_id')
         sustainability = request.form.get('sustainability')
         packaging = request.form.get('packaging')
@@ -926,12 +958,12 @@ def staff_add_product():
             
             query = """
                 INSERT INTO tbl_item (
-                    item_name, item_price, item_stock, category_id, subcategory_id, description,
+                    item_name, item_price, item_stock, category_id, vendor_id, subcategory_id, description,
                     sustainability_description, packaging, origin, materials, product_care, end_of_life, buying_options
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """
             cursor.execute(query, (
-                item_name, item_price, item_stock, category_id, subcategory_id, description,
+                item_name, item_price, item_stock, category_id, vendor_id, subcategory_id, description,
                 sustainability, packaging, origin, materials, care, end_of_life, buying_options
             ))
             item_id = cursor.lastrowid
@@ -981,6 +1013,7 @@ def staff_edit_product():
         item_price = request.form.get('item_price')
         item_stock = request.form.get('item_stock')
         category_id = request.form.get('category_id')
+        vendor_id = request.form.get('vendor_id')
         subcategory_id = request.form.get('subcategory_id')
         sustainability = request.form.get('sustainability')
         packaging = request.form.get('packaging')
@@ -998,12 +1031,12 @@ def staff_edit_product():
         try:
             query = """
                 UPDATE tbl_item SET 
-                    item_name=%s, item_price=%s, item_stock=%s, category_id=%s, subcategory_id=%s, description=%s,
+                    item_name=%s, item_price=%s, item_stock=%s, category_id=%s, vendor_id=%s, subcategory_id=%s, description=%s,
                     sustainability_description=%s, packaging=%s, origin=%s, materials=%s, product_care=%s, end_of_life=%s, buying_options=%s
                 WHERE item_id=%s
             """
             cursor.execute(query, (
-                item_name, item_price, item_stock, category_id, subcategory_id, description,
+                item_name, item_price, item_stock, category_id, vendor_id, subcategory_id, description,
                 sustainability, packaging, origin, materials, care, end_of_life, buying_options, item_id
             ))
             
@@ -1261,8 +1294,8 @@ def staff_add_vendor():
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                INSERT INTO tbl_vendor (vendor_name, vendor_phone, vendor_email, vendor_address, ecocertified, status) 
-                VALUES (%s, %s, %s, %s, %s, 'Active')
+                INSERT INTO tbl_vendor (vendor_name, vendor_phone, vendor_email, vendor_address, ecocertified) 
+                VALUES (%s, %s, %s, %s, %s)
             """, (name, phone, email, address, eco))
             conn.commit()
             flash('Vendor added successfully!', 'success')
@@ -1609,6 +1642,17 @@ def get_admin_sales_test():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/admin/sales')
+@role_required('admin')
+def admin_sales():
+    return render_template('admin/sales.html')
+
+@app.route('/staff/sales')
+@role_required('staff')
+def staff_sales():
+    return render_template('staff/sales.html')
+
+
 @app.route('/api/admin/sales', methods=['GET'])
 @role_required('admin')
 def get_admin_sales():
@@ -1627,21 +1671,48 @@ def get_admin_sales():
         WHERE cm.status = 'Delivered'
     """
     
+    # Queries for Analytics Charts
+    # 1. Timeline Sales Data
+    time_query = """
+        SELECT DATE(createddate) as date_val, SUM(totalamount) as daily_total
+        FROM tbl_cartmaster
+        WHERE status = 'Delivered'
+    """
+    
+    # 2. Category Pie Chart Data
+    category_query = """
+        SELECT cat.category_name, SUM(cc.price * cc.quantity) as category_total
+        FROM tbl_cartchild cc
+        JOIN tbl_cartmaster cm ON cc.cart_id = cm.cart_id
+        JOIN tbl_item i ON cc.item_id = i.item_id
+        JOIN tbl_category cat ON i.category_id = cat.category_id
+        WHERE cm.status = 'Delivered'
+    """
+    
     if period == 'daily':
         date_filter = " AND DATE(cm.createddate) = CURDATE()"
         base_query += " AND DATE(createddate) = CURDATE()"
         count_query += " AND DATE(createddate) = CURDATE()"
+        time_query += " AND DATE(createddate) = CURDATE()"
+        category_query += " AND DATE(cm.createddate) = CURDATE()"
         list_query += date_filter
     elif period == 'weekly':
         date_filter = " AND YEARWEEK(cm.createddate, 1) = YEARWEEK(CURDATE(), 1)"
         base_query += " AND YEARWEEK(createddate, 1) = YEARWEEK(CURDATE(), 1)"
         count_query += " AND YEARWEEK(createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        time_query += " AND YEARWEEK(createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        category_query += " AND YEARWEEK(cm.createddate, 1) = YEARWEEK(CURDATE(), 1)"
         list_query += date_filter
     elif period == 'monthly':
         date_filter = " AND MONTH(cm.createddate) = MONTH(CURDATE()) AND YEAR(cm.createddate) = YEAR(CURDATE())"
         base_query += " AND MONTH(createddate) = MONTH(CURDATE()) AND YEAR(createddate) = YEAR(CURDATE())"
         count_query += " AND MONTH(createddate) = MONTH(CURDATE()) AND YEAR(createddate) = YEAR(CURDATE())"
+        time_query += " AND MONTH(createddate) = MONTH(CURDATE()) AND YEAR(createddate) = YEAR(CURDATE())"
+        category_query += " AND MONTH(cm.createddate) = MONTH(CURDATE()) AND YEAR(cm.createddate) = YEAR(CURDATE())"
         list_query += date_filter
+        
+    time_query += " GROUP BY DATE(createddate) ORDER BY DATE(createddate) ASC"
+    category_query += " GROUP BY cat.category_id, cat.category_name ORDER BY category_total DESC"
         
     list_query += " ORDER BY cm.createddate DESC LIMIT 50"
         
@@ -1666,14 +1737,148 @@ def get_admin_sales():
                 'date': str(order['date']) if order['date'] else '',
                 'customer': order['customer']
             })
+            
+        # Fetch Timeline Sales
+        cursor.execute(time_query)
+        timeline_raw = cursor.fetchall()
+        timeline_data = {
+            'labels': [str(row['date_val']) for row in timeline_raw],
+            'values': [float(row['daily_total']) for row in timeline_raw]
+        }
+        
+        # Fetch Category Sales
+        cursor.execute(category_query)
+        category_raw = cursor.fetchall()
+        category_data = {
+            'labels': [row['category_name'] for row in category_raw],
+            'values': [float(row['category_total'] or 0) for row in category_raw]
+        }
         
         return jsonify({
             'total_sales': float(total_sales),
             'delivered_orders': delivered_orders,
             'delivered_list': delivered_list,
-            'period': period
+            'timeline': timeline_data,
+            'category_distribution': category_data
         })
     except Exception as e:
+        print("API ERR:", str(e))
+        return jsonify({'error': str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+
+@app.route('/api/staff/sales', methods=['GET'])
+@role_required('staff')
+def get_staff_sales():
+    period = request.args.get('period', 'all')
+    
+    conn = mysql.connector.connect(**db_config)
+    cursor = conn.cursor(dictionary=True)
+    
+    base_query = "SELECT SUM(totalamount) as total FROM tbl_cartmaster WHERE status = 'Delivered'"
+    count_query = "SELECT COUNT(*) as count FROM tbl_cartmaster WHERE status = 'Delivered'"
+    list_query = """
+        SELECT cm.cart_id as order_id, cm.totalamount as amount, cm.createddate as date, 
+               CONCAT(c.cust_fname, ' ', c.cust_lname) as customer
+        FROM tbl_cartmaster cm
+        JOIN tbl_customer c ON cm.customer_id = c.customer_id
+        WHERE cm.status = 'Delivered'
+    """
+    
+    # Queries for Analytics Charts
+    # 1. Timeline Sales Data
+    time_query = """
+        SELECT DATE(createddate) as date_val, SUM(totalamount) as daily_total
+        FROM tbl_cartmaster
+        WHERE status = 'Delivered'
+    """
+    
+    # 2. Category Pie Chart Data
+    category_query = """
+        SELECT cat.category_name, SUM(cc.price * cc.quantity) as category_total
+        FROM tbl_cartchild cc
+        JOIN tbl_cartmaster cm ON cc.cart_id = cm.cart_id
+        JOIN tbl_item i ON cc.item_id = i.item_id
+        JOIN tbl_category cat ON i.category_id = cat.category_id
+        WHERE cm.status = 'Delivered'
+    """
+    
+    if period == 'daily':
+        date_filter = " AND DATE(cm.createddate) = CURDATE()"
+        base_query += " AND DATE(createddate) = CURDATE()"
+        count_query += " AND DATE(createddate) = CURDATE()"
+        time_query += " AND DATE(createddate) = CURDATE()"
+        category_query += " AND DATE(cm.createddate) = CURDATE()"
+        list_query += date_filter
+    elif period == 'weekly':
+        date_filter = " AND YEARWEEK(cm.createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        base_query += " AND YEARWEEK(createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        count_query += " AND YEARWEEK(createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        time_query += " AND YEARWEEK(createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        category_query += " AND YEARWEEK(cm.createddate, 1) = YEARWEEK(CURDATE(), 1)"
+        list_query += date_filter
+    elif period == 'monthly':
+        date_filter = " AND MONTH(cm.createddate) = MONTH(CURDATE()) AND YEAR(cm.createddate) = YEAR(CURDATE())"
+        base_query += " AND MONTH(createddate) = MONTH(CURDATE()) AND YEAR(createddate) = YEAR(CURDATE())"
+        count_query += " AND MONTH(createddate) = MONTH(CURDATE()) AND YEAR(createddate) = YEAR(CURDATE())"
+        time_query += " AND MONTH(createddate) = MONTH(CURDATE()) AND YEAR(createddate) = YEAR(CURDATE())"
+        category_query += " AND MONTH(cm.createddate) = MONTH(CURDATE()) AND YEAR(cm.createddate) = YEAR(CURDATE())"
+        list_query += date_filter
+        
+    time_query += " GROUP BY DATE(createddate) ORDER BY DATE(createddate) ASC"
+    category_query += " GROUP BY cat.category_id, cat.category_name ORDER BY category_total DESC"
+        
+    list_query += " ORDER BY cm.createddate DESC LIMIT 50"
+        
+    try:
+        cursor.execute(base_query)
+        result = cursor.fetchone()
+        total_sales = result['total'] if result and result['total'] else 0.0
+        
+        cursor.execute(count_query)
+        cnt_result = cursor.fetchone()
+        delivered_orders = cnt_result['count'] if cnt_result else 0
+        
+        cursor.execute(list_query)
+        delivered_list_raw = cursor.fetchall()
+        
+        # Convert Decimal and datetime for JSON serialization
+        delivered_list = []
+        for order in delivered_list_raw:
+            delivered_list.append({
+                'order_id': order['order_id'],
+                'amount': float(order['amount']) if order['amount'] else 0.0,
+                'date': str(order['date']) if order['date'] else '',
+                'customer': order['customer']
+            })
+            
+        # Fetch Timeline Sales
+        cursor.execute(time_query)
+        timeline_raw = cursor.fetchall()
+        timeline_data = {
+            'labels': [str(row['date_val']) for row in timeline_raw],
+            'values': [float(row['daily_total']) for row in timeline_raw]
+        }
+        
+        # Fetch Category Sales
+        cursor.execute(category_query)
+        category_raw = cursor.fetchall()
+        category_data = {
+            'labels': [row['category_name'] for row in category_raw],
+            'values': [float(row['category_total'] or 0) for row in category_raw]
+        }
+        
+        return jsonify({
+            'total_sales': float(total_sales),
+            'delivered_orders': delivered_orders,
+            'delivered_list': delivered_list,
+            'timeline': timeline_data,
+            'category_distribution': category_data
+        })
+    except Exception as e:
+        print("API ERR:", str(e))
         return jsonify({'error': str(e)}), 500
     finally:
         cursor.close()

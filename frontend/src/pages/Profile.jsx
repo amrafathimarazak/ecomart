@@ -653,7 +653,12 @@ export default function Profile() {
                           </div>
                           <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
                             <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', color: 'var(--color-text-main)', fontWeight: '600' }}>{item.item_name}</h3>
-                            <div style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>₹{item.item_price}</div>
+                            <div style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--color-text-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span>₹{item.item_price}</span>
+                              {item.item_stock === 0 && (
+                                <span style={{ fontSize: '0.75rem', color: '#ef4444', fontWeight: 'bold', padding: '2px 6px', background: '#fee2e2', borderRadius: '4px' }}>Out of Stock</span>
+                              )}
+                            </div>
                             <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', display: '-webkit-box', WebkitLineClamp: '2', WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: '1rem' }}>
                               Sustainable, ethical, and organic. Good for you and the planet.
                             </p>

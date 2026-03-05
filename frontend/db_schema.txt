@@ -11,7 +11,8 @@
   customer_id (int)
   createddate (datetime)
   totalamount (decimal(10,2))
-  status (enum('pending','ordered'))
+  status (varchar(50))
+  cancel_reason (varchar(255))
 --- tbl_payment ---
   payment_id (int)
   cart_id (int)

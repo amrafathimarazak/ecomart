@@ -141,7 +141,7 @@ export default function Checkout() {
     }
   };
 
-  if (cartItems.length === 0) {
+  if (cartItems.length === 0 && !orderSuccessId) {
     return <div className="container" style={{ padding: '4rem' }}>Your cart is empty.</div>;
   }
 
@@ -354,36 +354,48 @@ export default function Checkout() {
       {/* Success Modal */}
       {orderSuccessId && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, animation: 'fadeIn 0.3s' }}>
-          <div style={{ background: 'white', padding: '3rem', borderRadius: '12px', textAlign: 'center', maxWidth: '400px', width: '90%', animation: 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}>
-            <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <div style={{ background: 'white', padding: '2.5rem', borderRadius: '12px', textAlign: 'center', maxWidth: '450px', width: '90%', animation: 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}>
+            <div style={{ width: '70px', height: '70px', borderRadius: '50%', backgroundColor: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto' }}>
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <h2 style={{ fontSize: '1.8rem', color: '#166534', marginBottom: '1rem' }}>Order Successful!</h2>
-            <p style={{ color: '#666', marginBottom: '1.5rem', fontSize: '1.1rem' }}>
-              Thank you for shopping sustainably. Your order has been placed successfully.
-              <br /><br />
-              <strong>Order ID: #{orderSuccessId}</strong>
+            <h2 style={{ fontSize: '1.8rem', color: '#166534', marginBottom: '0.5rem' }}>Successfully Paid!</h2>
+            <p style={{ color: '#666', marginBottom: '1.5rem', fontSize: '1rem' }}>
+              Thank you for shopping sustainably. Your order has been placed.
             </p>
 
+            <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '1.2rem', marginBottom: '1.5rem', textAlign: 'left' }}>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--color-text-main)', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem' }}>Order Details</h3>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem', fontSize: '0.95rem', color: '#444' }}>
+                <div style={{ fontWeight: '500', color: '#666' }}>Order ID:</div>
+                <div style={{ textAlign: 'right', fontWeight: 'bold' }}>#{orderSuccessId}</div>
+
+                <div style={{ fontWeight: '500', color: '#666' }}>Amount Paid:</div>
+                <div style={{ textAlign: 'right', fontWeight: 'bold', color: 'var(--color-primary)' }}>₹{cartTotal}</div>
+
+                <div style={{ fontWeight: '500', color: '#666' }}>Payment Mode:</div>
+                <div style={{ textAlign: 'right' }}>
+                  {paymentMode === 'card' ? '💳 Credit/Debit Card' : '💵 Cash on Delivery'}
+                </div>
+              </div>
+            </div>
+
             {/* Simulated SMS Notification */}
-            <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '1rem', marginBottom: '2rem', textAlign: 'left', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+            <div style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '1rem', marginBottom: '2rem', textAlign: 'left', display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
               </svg>
               <div>
-                <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>SMS Sent</span>
-                <p style={{ fontSize: '0.95rem', color: '#444', margin: 0, lineHeight: '1.4' }}>
-                  An order confirmation message has been sent to your registered phone number.
-                </p>
+                <span style={{ display: 'block', fontSize: '0.8rem', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>SMS Sent to Registered Number</span>
               </div>
             </div>
 
             <button
               onClick={() => navigate('/profile?tab=orders')}
               className="btn btn-primary"
-              style={{ width: '100%', padding: '1rem' }}
+              style={{ width: '100%', padding: '0.8rem' }}
             >
               View My Orders
             </button>

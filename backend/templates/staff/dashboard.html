@@ -266,6 +266,14 @@
                         </svg>
                         Vendors
                     </a></li>
+                <li><a href="{{ url_for('staff_sales') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        Sales
+                    </a></li>
+
                 <li><a href="{{ url_for('logout') }}" class="logout">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -306,6 +314,40 @@
             <section class="stats">
                 <div class="stat-card">
                     <div class="stat-info">
+                        <h3>Total Customers</h3>
+                        <div class="num">{{ stats.customers }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                        </svg></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Products</h3>
+                        <div class="num">{{ stats.products }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                        </svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Active Vendors</h3>
+                        <div class="num">{{ stats.vendors }}</div>
+                    </div>
+                    <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4 8 4v14" />
+                            <path d="M17 21v-8H7v8" />
+                        </svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
                         <h3>Low Stock Items</h3>
                         <div class="num" style="color:#d9534f">{{ stats.low_stock_items }}</div>
                     </div>
@@ -319,11 +361,31 @@
                         </svg>
                     </div>
                 </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Sales</h3>
+                        <div class="num" id="salesAmount">Loading...</div>
+                    </div>
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </div>
+                </div>
+
             </section>
 
             <section class="actions-section">
                 <h2>Quick Management</h2>
                 <div class="actions-grid">
+
+                    <a href="{{ url_for('staff_sales') }}" class="action-btn">
+                        <span style="font-size: 2.2rem; font-weight: 400;">$</span>
+                        Sales
+                    </a>
                     <a href="{{ url_for('staff_inventory') }}" class="action-btn">
                         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -332,6 +394,17 @@
                             <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
                         Manage Inventory
+                    </a>
+                    <a href="{{ url_for('staff_inventory') }}?filter=low_stock" class="action-btn"
+                        style="color: #d9534f; border-color: #f8d7da;">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                        Low Stock Items
                     </a>
                     <a href="{{ url_for('staff_orders') }}" class="action-btn" style="border-color: var(--secondary);">
                         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -368,6 +441,25 @@
             </section>
         </main>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fetchTotalSales = () => {
+                const el = document.getElementById('salesAmount');
+                if (!el) return;
+                fetch(`/api/staff/sales?period=all`, { credentials: 'include' })
+                    .then(res => res.json())
+                    .then(data => {
+                        el.innerText = '₹' + parseFloat(data.total_sales).toFixed(2);
+                    })
+                    .catch(err => {
+                        console.error('Error fetching sales:', err);
+                        el.innerText = 'Error';
+                    });
+            };
+            fetchTotalSales();
+        });
+    </script>
 </body>
 
 </html>

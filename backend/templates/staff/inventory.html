@@ -177,6 +177,14 @@
                         </svg>
                         Vendors
                     </a></li>
+                <li><a href="{{ url_for('staff_sales') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        Sales
+                    </a></li>
+
                 <li><a href="{{ url_for('logout') }}" class="logout">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -350,6 +358,18 @@
                             </div>
                         </div>
 
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Vendor</label>
+                                <select class="form-select" name="vendor_id" id="itemVendor" required>
+                                    <option value="">Select Vendor</option>
+                                    {% for v in vendors %}
+                                    <option value="{{ v.vendor_id }}">{{ v.vendor_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label">Product Images (Multiple)</label>
                             <input type="file" class="form-control" name="images" multiple accept="image/*">
@@ -408,6 +428,7 @@
             document.getElementById('productForm').action = "{{ url_for('staff_add_product') }}";
             document.getElementById('productForm').reset();
             document.getElementById('itemId').value = '';
+            document.getElementById('itemVendor').value = '';
             document.getElementById('subcategoryId').innerHTML = '<option value="">Select Category First</option>';
 
             // Reset Additional Categories
@@ -426,6 +447,7 @@
             document.getElementById('itemPrice').value = product.item_price;
             document.getElementById('itemStock').value = product.item_stock;
             document.getElementById('itemDesc').value = product.description || '';
+            document.getElementById('itemVendor').value = product.vendor_id || '';
 
             // Set Category
             document.getElementById('categoryId').value = product.category_id;

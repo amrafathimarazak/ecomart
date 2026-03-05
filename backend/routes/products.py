@@ -30,10 +30,12 @@ def get_products():
         # Updated to fetch multiple categories
         query = """
             SELECT i.*, c.category_name, 
-                   GROUP_CONCAT(pc.category_id) as category_ids_str
+                   GROUP_CONCAT(DISTINCT pc.category_id) as category_ids_str,
+                   COALESCE(AVG(r.rating), 0) as average_rating
             FROM tbl_item i 
             LEFT JOIN tbl_category c ON i.category_id = c.category_id
             LEFT JOIN tbl_product_categories pc ON i.item_id = pc.item_id
+            LEFT JOIN tbl_review r ON i.item_id = r.item_id
             GROUP BY i.item_id
         """
         cur.execute(query)

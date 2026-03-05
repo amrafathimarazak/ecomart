@@ -88,7 +88,7 @@ function OrderDetails() {
           </div>
 
           {/* Delivery info */}
-          <div style={{ background: '#f8fafc', padding: '1.5rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+          <div style={{ background: '#f8fafc', padding: '1.5rem', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '2.5rem' }}>
             <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-primary)', marginBottom: '1rem' }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="1" y="3" width="15" height="13" />
@@ -122,6 +122,50 @@ function OrderDetails() {
                 Delivery details will appear here once a courier partner is assigned to your order.
               </p>
             )}
+          </div>
+
+          {/* Ordered Items */}
+          <div style={{ background: '#fff', padding: '1.5rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-primary)', marginBottom: '1.5rem' }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              Ordered Items
+            </h4>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {trackingData.items && trackingData.items.map((item, index) => {
+                // Image Helper Logic (reused across frontend)
+                const getProductImage = (product) => {
+                  if (product.item_image && (product.item_image.startsWith('http') || product.item_image.startsWith('data:'))) return product.item_image;
+                  if (product.item_image && product.item_image.length > 5) return `http://localhost:5000/static/uploads/products/${product.item_image}`;
+                  const name = product.item_name ? product.item_name.toLowerCase() : '';
+                  if (name.includes('haakaa') || (name.includes('baby') && name.includes('brush'))) return "https://images.unsplash.com/photo-1519689680058-324335c77eba?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+                  if (name.includes('shampoo') || name.includes('soap') || name.includes('block')) return "https://images.unsplash.com/photo-1600857062241-98e5dba9f214?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+                  if (name.includes('brush') || name.includes('bamboo')) return "https://images.unsplash.com/photo-1603960358482-12a146430932?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+                  if (name.includes('sponge') || name.includes('cloth') || name.includes('scrubber')) return "https://images.unsplash.com/photo-1596450529514-6b956324d673?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+                  if (name.includes('gloves')) return "https://images.unsplash.com/photo-1594498653385-d5172c532c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+                  return "https://images.unsplash.com/photo-1542601906990-24d4c16c3f6d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+                };
+
+                return (
+                  <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '1rem', paddingBottom: '1rem', borderBottom: index !== trackingData.items.length - 1 ? '1px solid #eee' : 'none' }}>
+                    <div style={{ width: '60px', height: '60px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, border: '1px solid #f0f0f0' }}>
+                      <img src={getProductImage(item)} alt={item.item_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <h5 style={{ margin: '0 0 0.2rem 0', fontSize: '1rem', color: 'var(--color-text-main)' }}>{item.item_name}</h5>
+                      <span style={{ fontSize: '0.85rem', color: '#666' }}>Qty: {item.quantity} × ₹{item.price}</span>
+                    </div>
+                    <div style={{ fontWeight: '600', color: 'var(--color-text-main)' }}>
+                      ₹{(item.quantity * item.price).toFixed(2)}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
         </div>

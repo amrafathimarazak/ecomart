@@ -13,6 +13,7 @@ import TrackOrder from './pages/TrackOrder';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import CourierDashboard from './pages/CourierDashboard';
+import EcoTips from './pages/EcoTips';
 import './App.css';
 
 import { CartProvider } from './context/CartContext';
@@ -37,6 +38,7 @@ function App() {
               <Route path="/profile" element={<Profile />} />
               <Route path="/track-order" element={<TrackOrder />} />
               <Route path="/courier/dashboard" element={<CourierDashboard />} />
+              <Route path="/eco-tips" element={<EcoTips />} />
             </Routes>
           </main>
           <Footer />

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 
@@ -22,6 +22,8 @@ export default function Home() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [email, setEmail] = useState('');
+  const navigate = useNavigate();
 
   const heroImages = [
     heroBg1,
@@ -276,9 +278,9 @@ export default function Home() {
         <div className="container">
           <h2 style={{ fontSize: '2rem', marginBottom: '1rem' }}>Join the Eco Movement</h2>
           <p style={{ marginBottom: '2rem', opacity: '0.9' }}>Get simple tips for sustainable living and exclusive offers.</p>
-          <form style={{ display: 'inline-flex', gap: '1rem', maxWidth: '500px', width: '100%' }} onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Enter your email" style={{ flex: 1, padding: '1rem', borderRadius: '50px', border: 'none', outline: 'none' }} />
-            <button className="btn" style={{ backgroundColor: 'var(--color-secondary)', color: 'var(--color-text-main)' }}>Subscribe</button>
+          <form style={{ display: 'inline-flex', gap: '1rem', maxWidth: '500px', width: '100%' }} onSubmit={(e) => { e.preventDefault(); if (email) navigate('/eco-tips'); }}>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Enter your email" style={{ flex: 1, padding: '1rem', borderRadius: '50px', border: 'none', outline: 'none', color: '#333' }} />
+            <button className="btn hover-scale" type="submit" style={{ backgroundColor: 'var(--color-secondary)', color: 'var(--color-text-main)', border: 'none', cursor: 'pointer', padding: '1rem 2rem', borderRadius: '50px', fontWeight: 'bold' }}>Subscribe</button>
           </form>
         </div>
       </section>

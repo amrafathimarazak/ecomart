@@ -283,9 +283,14 @@ export default function ProductDetails() {
             <span style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>({reviewStats.total} Reviews)</span>
           </div>
 
-          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--color-primary)', marginBottom: '2rem' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--color-primary)', marginBottom: '0.5rem' }}>
             ₹{currentPrice}
           </div>
+          {product.item_stock !== undefined && (
+            <div style={{ marginBottom: '1.5rem', fontSize: '0.95rem', fontWeight: '600', color: product.item_stock > 0 ? '#16a34a' : '#ef4444' }}>
+              {product.item_stock > 0 ? `In Stock: ${product.item_stock}` : 'Out of Stock'}
+            </div>
+          )}
 
           <div style={{
             height: '1px',
@@ -336,18 +341,20 @@ export default function ProductDetails() {
               >-</button>
               <span style={{ width: '40px', textAlign: 'center', fontWeight: '600' }}>{quantity}</span>
               <button
-                onClick={() => setQuantity(quantity + 1)}
-                style={{ width: '40px', height: '40px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1.2rem', color: 'var(--color-text-muted)' }}
+                onClick={() => product.item_stock !== undefined ? setQuantity(Math.min(product.item_stock, quantity + 1)) : setQuantity(quantity + 1)}
+                style={{ width: '40px', height: '40px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: product.item_stock !== undefined && quantity >= product.item_stock ? 'not-allowed' : 'pointer', fontSize: '1.2rem', color: product.item_stock !== undefined && quantity >= product.item_stock ? '#ccc' : 'var(--color-text-muted)' }}
                 className="hover-bg"
+                disabled={product.item_stock !== undefined && quantity >= product.item_stock}
               >+</button>
             </div>
 
             <button
               onClick={handleAddToCart}
               className="btn btn-primary"
-              style={{ flex: 1, padding: '1rem 2rem', fontSize: '1rem' }}
+              disabled={product.item_stock === 0}
+              style={{ flex: 1, padding: '1rem 2rem', fontSize: '1rem', opacity: product.item_stock === 0 ? 0.6 : 1, cursor: product.item_stock === 0 ? 'not-allowed' : 'pointer' }}
             >
-              Add to Cart - ₹{(currentPrice * quantity).toFixed(2)}
+              {product.item_stock === 0 ? 'Out of Stock' : `Add to Cart - ₹${(currentPrice * quantity).toFixed(2)}`}
             </button>
 
             <button
