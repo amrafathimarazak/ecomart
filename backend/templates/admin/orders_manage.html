@@ -3,9 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Manage Orders - ECOMART Admin</title>
+    <title>Courier Assignment & Delivery Management - ECOMART Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
         :root {
             --primary: #2F5233;
@@ -23,6 +28,48 @@
             color: var(--dark);
         }
 
+        /* DataTable Button Styling Overrides */
+        .dt-buttons .dt-button {
+            background: white !important;
+            border: 1px solid #ddd !important;
+            border-radius: 6px !important;
+            padding: 6px 14px !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            color: #555 !important;
+            transition: all 0.2s ease !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+            margin-right: 8px !important;
+            margin-bottom: 10px !important;
+        }
+
+        .dt-buttons .dt-button:hover {
+            background: #f8f9fa !important;
+            border-color: #ccc !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .dt-buttons .buttons-pdf { color: #dc3545 !important; border-color: #dc3545 !important; }
+        .dt-buttons .buttons-pdf:hover { background: #dc3545 !important; color: white !important; }
+
+        .dt-buttons .buttons-print { color: #0dcaf0 !important; border-color: #0dcaf0 !important; }
+        .dt-buttons .buttons-print:hover { background: #0dcaf0 !important; color: white !important; }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(47, 82, 51, 0.2);
+        }
+
         .admin-layout {
             display: flex;
             min-height: 100vh;
@@ -38,6 +85,7 @@
             height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
             z-index: 10;
         }
 
@@ -108,25 +156,25 @@
             font-weight: 500;
         }
 
-        .status-badge.Delivered {
-            background-color: #dcfce7;
-            color: #166534;
-        }
+        .status-badge.Delivered { background-color: #dcfce7; color: #166534; }
+        .status-badge.Shipped { background-color: #dbeafe; color: #1e40af; }
+        .status-badge.Cancelled { background-color: #fee2e2; color: #991b1b; }
+        .status-badge.ordered { background-color: #fef9c3; color: #854d0e; }
 
-        .status-badge.Shipped {
-            background-color: #dbeafe;
-            color: #1e40af;
-        }
+        .badge-assigned { background: #fde68a; color: #92400e; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+        .badge-delivered { background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
 
-        .status-badge.Cancelled {
-            background-color: #fee2e2;
-            color: #991b1b;
+        /* Tabs */
+        .page-tabs { display: flex; gap: 0; border-bottom: 2px solid #dee2e6; margin-bottom: 1.5rem; }
+        .page-tab {
+            padding: 10px 24px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+            border: none; background: none; color: #888; border-bottom: 3px solid transparent;
+            margin-bottom: -2px; transition: 0.2s; display: flex; align-items: center; gap: 8px;
         }
-
-        .status-badge.ordered {
-            background-color: #fef9c3;
-            color: #854d0e;
-        }
+        .page-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .page-tab:hover { color: var(--primary); }
+        .tab-content-pane { display: none; }
+        .tab-content-pane.active { display: block; }
     </style>
 </head>
 
@@ -140,7 +188,7 @@
                 ECOMART <span style="font-weight:300; font-size:0.8em; opacity:0.7; margin-left:5px">ADMIN</span>
             </div>
             <ul class="nav-links">
-                <li><a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint=='admin_dashboard' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7" />
                             <rect x="14" y="3" width="7" height="7" />
@@ -149,80 +197,65 @@
                         </svg>
                         Dashboard
                     </a></li>
-                <li><a href="{{ url_for('admin_sales') }}" {% if request.endpoint == 'admin_sales' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_sales') }}" {% if request.endpoint=='admin_sales' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="1" x2="12" y2="23" />
                             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                         </svg>
                         Sales
                     </a></li>
-                <li><a href="{{ url_for('admin_orders') }}" {% if request.endpoint == 'admin_orders' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_categories') }}" {% if request.endpoint == 'admin_categories' %}class="active"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <line x1="16" y1="13" x2="8" y2="13"></line>
-                            <line x1="16" y1="17" x2="8" y2="17"></line>
-                            <polyline points="10 9 9 9 8 9"></polyline>
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                         </svg>
-                        Orders
+                        Category and Subcategory Management
                     </a></li>
-                <li><a href="{{ url_for('admin_products') }}" {% if request.endpoint == 'admin_products' and not request.args.get('filter') %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_products') }}" {% if request.endpoint=='admin_products' and not request.args.get('filter') %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                             <line x1="3" y1="6" x2="21" y2="6" />
                             <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
-                        Products
+                        Product Management
                     </a></li>
-                <li><a href="{{ url_for('admin_products') }}?filter=low_stock" {% if request.endpoint == 'admin_products' and request.args.get('filter') == 'low_stock' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_vendors') }}" {% if request.endpoint=='admin_vendors' %}class="active"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                            <line x1="12" y1="9" x2="12" y2="13" />
-                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                            <path d="M3 21h18" /><path d="M5 21V7l8-4 8 4v14" /><path d="M17 21v-8H7v8" />
                         </svg>
-                        Low Stock Items
+                        Vendor and Purchase Management
                     </a></li>
-                <li><a href="{{ url_for('admin_staff') }}" {% if request.endpoint == 'admin_staff' %}class="active"{% endif %}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M20 7h-9" />
-                            <path d="M14 17H5" />
-                            <circle cx="17" cy="17" r="3" />
-                            <circle cx="7" cy="7" r="3" />
-                        </svg>
-                        Staff
+                <li><a href="{{ url_for('admin_couriers') }}" {% if request.endpoint in ['admin_couriers', 'admin_add_courier', 'admin_edit_courier'] %}class="active"{% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                        Courier Management
                     </a></li>
-                <li><a href="{{ url_for('admin_customers') }}" {% if request.endpoint == 'admin_customers' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_orders') }}" {% if request.endpoint=='admin_orders' %}class="active"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline>
                         </svg>
-                        Customers
+                        Courier Assignment &amp; Delivery Management
                     </a></li>
-                <li><a href="{{ url_for('admin_vendors') }}" {% if request.endpoint == 'admin_vendors' %}class="active"{% endif %}>
+                
+                <li><a href="{{ url_for('admin_staff') }}" {% if request.endpoint=='admin_staff' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 21h18" />
-                            <path d="M5 21V7l8-4 8 4v14" />
-                            <path d="M17 21v-8H7v8" />
+                            <path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" />
                         </svg>
-                        Vendors
+                        Staff Management
                     </a></li>
-                <li><a href="{{ url_for('admin_deliveries') }}" {% if request.endpoint == 'admin_deliveries' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_customers') }}" {% if request.endpoint=='admin_customers' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="1" y="3" width="15" height="13" />
-                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                            <circle cx="5.5" cy="18.5" r="2.5" />
-                            <circle cx="18.5" cy="18.5" r="2.5" />
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
                         </svg>
-                        Deliveries
+                        Customer Management
                     </a></li>
-                <li><a href="{{ url_for('admin_feedbacks') }}" {% if request.endpoint == 'admin_feedbacks' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_feedbacks') }}" {% if request.endpoint=='admin_feedbacks' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path
-                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                         </svg>
-                        Feedbacks
+                        Feedback and Review Management
                     </a></li>
 
                 <li><a href="{{ url_for('logout') }}" class="logout">
@@ -248,124 +281,179 @@
             {% endif %}
             {% endwith %}
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Orders</h2>
-                <div class="bg-white px-3 py-2 rounded shadow-sm border">
-                    Total Orders: <strong class="text-success">{{ orders|length }}</strong>
+            <div style="margin-bottom: 20px;">
+                <a href="{{ url_for('admin_dashboard') }}" style="color: #666; text-decoration: none; font-size: 0.9em;">&larr; Back to Dashboard</a>
+            </div>
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="mb-1">Courier Assignment & Delivery Management</h2>
+                    <p class="text-muted small mb-0">Manage order shipments and track real-time delivery status</p>
                 </div>
             </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-0">
-                    <table class="table table-hover mb-0 align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-4">Order ID</th>
-                                <th>Date</th>
-                                <th>Customer</th>
-                                <th>Total (₹)</th>
-                                <th>Status</th>
-                                <th class="text-end pe-4">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for order in orders %}
-                            <tr>
-                                <td class="ps-4 fw-medium text-muted">#{{ order.cart_id }}</td>
-                                <td>{{ order.createddate.strftime('%Y-%m-%d %H:%M') }}</td>
-                                <td>{{ order.cust_fname }} {{ order.cust_lname }}</td>
-                                <td class="fw-semibold">₹{{ "%.2f"|format(order.totalamount) }}</td>
-                                <td>
-                                    <span class="status-badge {{ order.status|default('ordered', true) }}">
-                                        {{ order.status|default('Pending', true) }}
-                                    </span>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                        data-bs-target="#updateStatusModal{{ order.cart_id }}">
-                                        Update Status
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-success"
-                                        onclick="openAssignModal('{{ order.cart_id }}', '{{ order.assigned_courier_name or '' }}')"
-                                        title="Assign Courier">
-                                        {% if order.assigned_courier_name %}
-                                        🚚 Re-assign
-                                        {% else %}
-                                        + Assign Courier
-                                        {% endif %}
-                                    </button>
-                                    {% if order.assigned_courier_name %}
-                                    <span class="badge bg-info text-dark" style="font-size:0.78rem;">{{
-                                        order.assigned_courier_name }}</span>
-                                    {% endif %}
+            <!-- Tabs -->
+            <div class="page-tabs">
+                <button class="page-tab active" onclick="switchTab('assignment')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                    Courier Assignment
+                </button>
+                <button class="page-tab" onclick="switchTab('deliveries')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    Delivery Management
+                </button>
+            </div>
 
-                                    <!-- Update Status Modal -->
-                                    <div class="modal fade text-start" id="updateStatusModal{{ order.cart_id }}"
-                                        tabindex="-1" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content border-0 shadow">
-                                                <div class="modal-header bg-light border-0">
-                                                    <h5 class="modal-title">Update Order #{{ order.cart_id }} Status
-                                                    </h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                        aria-label="Close"></button>
+            <!-- TAB 1: COURIER ASSIGNMENT -->
+            <div class="tab-content-pane active" id="tab-assignment">
+                <div class="d-flex justify-content-end mb-3">
+                    <select class="form-select form-select-sm w-auto d-inline-block shadow-sm" style="border-radius: 8px;" id="orderStatusFilter">
+                        <option value="all" {% if request.args.get('status') == 'all' or not request.args.get('status') %}selected{% endif %}>All Statuses</option>
+                        <option value="ordered" {% if request.args.get('status') == 'ordered' %}selected{% endif %}>Pending (ordered)</option>
+                        <option value="Shipped" {% if request.args.get('status') == 'Shipped' %}selected{% endif %}>Shipped</option>
+                        <option value="Delivered" {% if request.args.get('status') == 'Delivered' %}selected{% endif %}>Delivered</option>
+                        <option value="Cancelled" {% if request.args.get('status') == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <table id="ordersTable" class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Order ID</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Total (₹)</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td class="ps-4 fw-medium text-muted">#{{ order.cart_id }}</td>
+                                    <td>{{ order.createddate.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>{{ order.cust_fname }} {{ order.cust_lname }}</td>
+                                    <td class="fw-semibold">₹{{ "%.2f"|format(order.totalamount) }}</td>
+                                    <td>
+                                        <span class="status-badge {{ order.status|default('ordered', true) }}">
+                                            {{ order.status|default('Pending', true) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                            data-bs-target="#updateStatusModal{{ order.cart_id }}">
+                                            Update Status
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-success"
+                                            onclick="openAssignModal('{{ order.cart_id }}')"
+                                            title="Assign Courier">
+                                            {% if order.assigned_courier_name %}
+                                            🚚 Re-assign
+                                            {% else %}
+                                            + Assign Courier
+                                            {% endif %}
+                                        </button>
+                                        {% if order.assigned_courier_name %}
+                                        <div class="small text-info mt-1">{{ order.assigned_courier_name }}</div>
+                                        {% endif %}
+
+                                        <!-- Update Status Modal -->
+                                        <div class="modal fade text-start" id="updateStatusModal{{ order.cart_id }}"
+                                            tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content border-0 shadow">
+                                                    <div class="modal-header bg-light border-0">
+                                                        <h5 class="modal-title">Update Order #{{ order.cart_id }} Status
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                            aria-label="Close"></button>
+                                                    </div>
+                                                    <form action="{{ url_for('admin_update_order_status') }}" method="POST">
+                                                        <div class="modal-body">
+                                                            <input type="hidden" name="order_id"
+                                                                value="{{ order.cart_id }}">
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Current Status</label>
+                                                                <input type="text" class="form-control bg-light"
+                                                                    value="{{ order.status|default('ordered', true) }}"
+                                                                    readonly>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label for="statusSelect" class="form-label">New Status</label>
+                                                                <select class="form-select" name="status" id="statusSelect" required>
+                                                                    <option value="ordered" {% if order.status=='ordered' %}selected{% endif %}>ordered</option>
+                                                                    <option value="Shipped" {% if order.status=='Shipped' %}selected{% endif %}>Shipped</option>
+                                                                    <option value="Delivered" {% if order.status=='Delivered' %}selected{% endif %}>Delivered</option>
+                                                                    <option value="Cancelled" {% if order.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-0">
+                                                            <button type="button" class="btn btn-light"
+                                                                data-bs-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="btn btn-primary"
+                                                                style="background-color: var(--primary); border: none;">Save Changes</button>
+                                                        </div>
+                                                    </form>
                                                 </div>
-                                                <form action="{{ url_for('admin_update_order_status') }}" method="POST">
-                                                    <div class="modal-body">
-                                                        <input type="hidden" name="order_id"
-                                                            value="{{ order.cart_id }}">
-                                                        <div class="mb-3">
-                                                            <label class="form-label">Current Status</label>
-                                                            <input type="text" class="form-control bg-light"
-                                                                value="{{ order.status|default('ordered', true) }}"
-                                                                readonly>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="statusSelect" class="form-label">New
-                                                                Status</label>
-                                                            <select class="form-select" name="status" id="statusSelect"
-                                                                required>
-                                                                <option value="ordered" {% if order.status=='ordered'
-                                                                    %}selected{% endif %}>ordered</option>
-                                                                <option value="Shipped" {% if order.status=='Shipped'
-                                                                    %}selected{% endif %}>Shipped</option>
-                                                                <option value="Delivered" {% if
-                                                                    order.status=='Delivered' %}selected{% endif %}>
-                                                                    Delivered</option>
-                                                                <option value="Cancelled" {% if
-                                                                    order.status=='Cancelled' %}selected{% endif %}>
-                                                                    Cancelled</option>
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                    <div class="modal-footer border-0">
-                                                        <button type="button" class="btn btn-light"
-                                                            data-bs-dismiss="modal">Cancel</button>
-                                                        <button type="submit" class="btn btn-primary"
-                                                            style="background-color: var(--primary); border: none;">Save
-                                                            Changes</button>
-                                                    </div>
-                                                </form>
                                             </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    No orders found.
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: DELIVERY MANAGEMENT -->
+            <div class="tab-content-pane" id="tab-deliveries">
+                <div class="d-flex justify-content-end mb-3">
+                    <select class="form-select form-select-sm w-auto d-inline-block shadow-sm" style="border-radius: 8px;" id="deliveryStatusFilter">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Delivery Statuses</option>
+                        <option value="Assigned" {% if status_filter == 'Assigned' %}selected{% endif %}>Assigned</option>
+                        <option value="Out for Delivery" {% if status_filter == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                        <option value="Delivered" {% if status_filter == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    </select>
+                </div>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <table id="deliveriesTable" class="table table-hover mb-0 align-middle" style="width: 100%;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Delivery ID</th>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Courier Partner</th>
+                                    <th>Assigned Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in deliveries %}
+                                <tr>
+                                    <td class="ps-4 fw-bold text-muted">#{{ d.delivery_id }}</td>
+                                    <td class="fw-medium">#{{ d.cart_id }}</td>
+                                    <td>{{ d.customer_name }}</td>
+                                    <td>{{ d.courier_name }}</td>
+                                    <td>{{ d.assigndate }}</td>
+                                    <td>
+                                        {% if d.delivery_status == 'Delivered' %}
+                                        <span class="badge-delivered">Delivered ✓</span>
+                                        {% else %}
+                                        <span class="badge-assigned">{{ d.delivery_status or 'Assigned' }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </main>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Global Assign Courier Modal -->
     <div class="modal fade" id="assignCourierModal" tabindex="-1">
@@ -387,8 +475,7 @@
                                 {% endfor %}
                             </select>
                             {% if not couriers %}
-                            <div class="text-muted small mt-2">No couriers available. <a
-                                    href="{{ url_for('staff_couriers') }}">Add couriers here</a>.</div>
+                            <div class="text-muted small mt-2">No couriers available. <a href="{{ url_for('admin_couriers') }}">Add couriers here</a>.</div>
                             {% endif %}
                         </div>
                         <div class="alert alert-info py-2 px-3 mb-0" style="font-size:0.88rem;">
@@ -397,21 +484,79 @@
                     </div>
                     <div class="modal-footer border-0">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn" style="background: #2F5233; color: white;">Assign
-                            Courier</button>
+                        <button type="submit" class="btn" style="background: #2F5233; color: white;">Assign Courier</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
     <script>
-        function openAssignModal(orderId, currentCourier) {
+        $(document).ready(function () {
+            $('#ordersTable').DataTable({
+                dom: '<"d-flex justify-content-between align-items-center mb-3"B><"table-responsive"rt><"d-flex justify-content-between align-items-center mt-3"ip>',
+                buttons: [
+                    { extend: 'pdf', text: '<i class="bi bi-filetype-pdf"></i> PDF' },
+                    { extend: 'print', text: '<i class="bi bi-printer"></i> Print' }
+                ],
+                searching: false,
+                order: [[1, 'desc']], 
+                pageLength: 10
+            });
+
+            $('#deliveriesTable').DataTable({
+                dom: '<"d-flex justify-content-between align-items-center mb-3"B><"table-responsive"rt><"d-flex justify-content-between align-items-center mt-3"ip>',
+                buttons: [
+                    { extend: 'pdf', text: '<i class="bi bi-filetype-pdf"></i> PDF' },
+                    { extend: 'print', text: '<i class="bi bi-printer"></i> Print' }
+                ],
+                searching: false,
+                pageLength: 10,
+                order: [[4, 'desc']]
+            });
+
+            document.getElementById('orderStatusFilter').addEventListener('change', function() {
+                window.location.href = "{{ url_for('admin_orders') }}?status=" + this.value;
+            });
+
+            document.getElementById('deliveryStatusFilter').addEventListener('change', function() {
+                window.location.href = "{{ url_for('admin_orders') }}?status=" + this.value + "&tab=deliveries";
+            });
+
+            // Handle tab persistence from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeTab = urlParams.get('tab');
+            if (activeTab === 'deliveries') {
+                switchTab('deliveries');
+            }
+        });
+
+        function switchTab(tabId) {
+            $('.tab-content-pane').removeClass('active');
+            $('.page-tab').removeClass('active');
+            $('#tab-' + tabId).addClass('active');
+            $(`.page-tab[onclick="switchTab('${tabId}')"]`).addClass('active');
+            
+            // Update URL without reloading
+            const url = new URL(window.location);
+            url.searchParams.set('tab', tabId);
+            window.history.replaceState({}, '', url);
+        }
+
+        function openAssignModal(orderId) {
             document.getElementById('assignOrderId').value = orderId;
             document.getElementById('assignOrderLabel').textContent = '#' + orderId;
             new bootstrap.Modal(document.getElementById('assignCourierModal')).show();
         }
     </script>
 </body>
-
 </html>

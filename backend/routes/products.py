@@ -1,6 +1,5 @@
 from flask import Blueprint, jsonify
 from db import get_db_connection
-import pymysql
 
 products_bp = Blueprint('products', __name__)
 
@@ -10,8 +9,8 @@ def get_categories():
     if not conn:
         return jsonify({'error': 'Database connection failed'}), 500
     try:
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT * FROM tbl_category")
+        with conn.cursor(dictionary=True) as cursor:
+            cursor.execute("SELECT * FROM tbl_category WHERE status = 'active'")
             categories = cursor.fetchall()
             return jsonify(categories), 200
     except Exception as e:
@@ -35,7 +34,7 @@ def get_products():
             FROM tbl_item i 
             LEFT JOIN tbl_category c ON i.category_id = c.category_id
             LEFT JOIN tbl_product_categories pc ON i.item_id = pc.item_id
-            LEFT JOIN tbl_review r ON i.item_id = r.item_id
+            LEFT JOIN tbl_review r ON i.item_id = r.item_id AND (r.is_hidden = 0 OR r.is_hidden IS NULL)
             GROUP BY i.item_id
         """
         cur.execute(query)

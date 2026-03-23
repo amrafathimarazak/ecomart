@@ -1,0 +1,9 @@
+{'category_id': 2, 'category_name': 'Organic Beauty', 'image_url': None}
+{'category_id': 4, 'category_name': 'Zero Waste', 'image_url': None}
+{'category_id': 5, 'category_name': 'Home & Kitchen', 'image_url': 'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=500'}
+{'category_id': 6, 'category_name': 'Personal Care', 'image_url': 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=500'}
+{'category_id': 41, 'category_name': 'Biodegradable', 'image_url': 'biodegradable.jpg'}
+{'category_id': 42, 'category_name': 'Cleaning', 'image_url': 'default.jpg'}
+{'category_id': 44, 'category_name': 'Hair Care', 'image_url': None}
+{'category_id': 45, 'category_name': 'Clean Beauty', 'image_url': None}
+{'category_id': 46, 'category_name': 'Kids', 'image_url': None}

@@ -14,6 +14,7 @@ export default function Checkout() {
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('new'); // 'new' or an ID
   const [orderSuccessId, setOrderSuccessId] = useState(null);
+  const [successOrderDetails, setSuccessOrderDetails] = useState({ total: 0, mode: '' });
 
   // Card Details State
   const [cardDetails, setCardDetails] = useState({
@@ -122,6 +123,7 @@ export default function Checkout() {
       const response = await api.post('/api/orders', payload);
       console.log('Order Success:', response.data);
 
+      setSuccessOrderDetails({ total: cartTotal, mode: paymentMode });
       clearCart();
       setOrderSuccessId(response.data.order_id);
 
@@ -360,7 +362,9 @@ export default function Checkout() {
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <h2 style={{ fontSize: '1.8rem', color: '#166534', marginBottom: '0.5rem' }}>Successfully Paid!</h2>
+            <h2 style={{ fontSize: '1.8rem', color: '#166534', marginBottom: '0.5rem' }}>
+              {successOrderDetails.mode === 'card' ? 'Successfully Paid!' : 'Order Placed Successfully!'}
+            </h2>
             <p style={{ color: '#666', marginBottom: '1.5rem', fontSize: '1rem' }}>
               Thank you for shopping sustainably. Your order has been placed.
             </p>
@@ -373,11 +377,13 @@ export default function Checkout() {
                 <div style={{ textAlign: 'right', fontWeight: 'bold' }}>#{orderSuccessId}</div>
 
                 <div style={{ fontWeight: '500', color: '#666' }}>Amount Paid:</div>
-                <div style={{ textAlign: 'right', fontWeight: 'bold', color: 'var(--color-primary)' }}>₹{cartTotal}</div>
+                <div style={{ textAlign: 'right', fontWeight: 'bold', color: 'var(--color-primary)' }}>
+                  ₹{successOrderDetails.total} {successOrderDetails.mode === 'card' ? '(Paid)' : '(Not Paid)'}
+                </div>
 
                 <div style={{ fontWeight: '500', color: '#666' }}>Payment Mode:</div>
                 <div style={{ textAlign: 'right' }}>
-                  {paymentMode === 'card' ? '💳 Credit/Debit Card' : '💵 Cash on Delivery'}
+                  {successOrderDetails.mode === 'card' ? '💳 Credit/Debit Card' : '💵 Cash on Delivery'}
                 </div>
               </div>
             </div>

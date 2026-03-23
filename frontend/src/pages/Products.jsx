@@ -4,6 +4,7 @@ import api from '../services/api';
 
 export default function Products() {
     const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [wishlist, setWishlist] = useState([]);
     const [user, setUser] = useState(null);
@@ -15,6 +16,17 @@ export default function Products() {
     const [sortBy, setSortBy] = useState('newest');
 
     useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const response = await api.get('/api/categories');
+                if (Array.isArray(response.data)) {
+                    setCategories(response.data);
+                }
+            } catch (error) {
+                console.error('Error fetching categories:', error);
+            }
+        };
+
         const fetchProducts = async () => {
             try {
                 const response = await api.get('/api/products');
@@ -44,6 +56,7 @@ export default function Products() {
             }
         };
 
+        fetchCategories();
         fetchProducts();
         fetchUserAndWishlist();
     }, []);
@@ -74,6 +87,9 @@ export default function Products() {
     // Filter based on query params
     const query = new URLSearchParams(location.search);
     const categoryId = query.get('category');
+
+    const selectedCategory = categories.find(c => (c.category_id || c[0]) === Number(categoryId));
+    const pageTitle = selectedCategory ? `${selectedCategory.category_name || selectedCategory[1]} Products` : 'Products';
 
     // Combine Filters
     let finalProducts = categoryId
@@ -187,7 +203,7 @@ export default function Products() {
             <div style={{ flex: 1 }}>
                 <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                     <h2 style={{ fontSize: '2rem', color: 'var(--color-primary)', fontWeight: '700', margin: 0 }}>
-                        {categoryId ? 'Category Collection' : 'All Products'}
+                        {pageTitle}
                         <span style={{ fontSize: '1rem', color: '#888', fontWeight: '400', marginLeft: '1rem' }}>({finalProducts.length} items)</span>
                     </h2>
 
@@ -201,12 +217,6 @@ export default function Products() {
                             <option value="price_asc">Price: Low to High</option>
                             <option value="price_desc">Price: High to Low</option>
                         </select>
-
-                        {categoryId && (
-                            <Link to="/products" className="btn btn-outline" style={{ fontSize: '0.9rem', padding: '0.6rem 1.25rem' }}>
-                                Clear Category
-                            </Link>
-                        )}
                     </div>
                 </div>
 

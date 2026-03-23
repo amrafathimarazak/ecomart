@@ -95,3 +95,69 @@ def update_delivery_status():
         if 'cursor' in locals() and cursor:
             cursor.close()
         conn.close()
+
+@delivery_bp.route('/api/delivery/courier/accept', methods=['POST'])
+def courier_accept_job():
+    data = request.get_json()
+    delivery_id = data.get('delivery_id')
+    
+    if not delivery_id:
+        return jsonify({'error': 'Missing delivery_id'}), 400
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'error': 'Database connection failed'}), 500
+
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT cart_id FROM tbl_delivery WHERE delivery_id = %s", (delivery_id,))
+        row = cursor.fetchone()
+        
+        if not row:
+            return jsonify({'error': 'Delivery not found'}), 404
+            
+        cart_id = row['cart_id']
+        cursor.execute("UPDATE tbl_delivery SET status = 'Out for Delivery' WHERE delivery_id = %s", (delivery_id,))
+        cursor.execute("UPDATE tbl_cartmaster SET status = 'Out for Delivery' WHERE cart_id = %s", (cart_id,))
+        conn.commit()
+        return jsonify({'message': 'Job accepted and marked Out for Delivery'}), 200
+    except Exception as e:
+        conn.rollback()
+        return jsonify({'error': str(e)}), 500
+    finally:
+        if 'cursor' in locals() and cursor:
+            cursor.close()
+        conn.close()
+
+@delivery_bp.route('/api/delivery/courier/deliver', methods=['POST'])
+def courier_mark_delivered():
+    data = request.get_json()
+    delivery_id = data.get('delivery_id')
+    
+    if not delivery_id:
+        return jsonify({'error': 'Missing delivery_id'}), 400
+
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'error': 'Database connection failed'}), 500
+
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT cart_id FROM tbl_delivery WHERE delivery_id = %s", (delivery_id,))
+        row = cursor.fetchone()
+        
+        if not row:
+            return jsonify({'error': 'Delivery not found'}), 404
+            
+        cart_id = row['cart_id']
+        cursor.execute("UPDATE tbl_delivery SET status = 'Delivered' WHERE delivery_id = %s", (delivery_id,))
+        cursor.execute("UPDATE tbl_cartmaster SET status = 'Delivered' WHERE cart_id = %s", (cart_id,))
+        conn.commit()
+        return jsonify({'message': 'Order marked as Delivered'}), 200
+    except Exception as e:
+        conn.rollback()
+        return jsonify({'error': str(e)}), 500
+    finally:
+        if 'cursor' in locals() and cursor:
+            cursor.close()
+        conn.close()

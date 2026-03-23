@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 
@@ -23,7 +23,26 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [email, setEmail] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('login_success') === '1') {
+      setToastMessage('Successfully logged in. Welcome back!');
+      
+      // Remove query param without refreshing page to prevent re-triggering
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [location]);
+
+  useEffect(() => {
+    if (toastMessage) {
+      const timer = setTimeout(() => setToastMessage(''), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toastMessage]);
 
   const heroImages = [
     heroBg1,
@@ -56,6 +75,7 @@ export default function Home() {
 
   // Helper to get image based on category name
   const getCategoryImage = (catName) => {
+    if (!catName) return "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
     const name = catName.toLowerCase();
     if (name.includes('waste')) return "https://images.unsplash.com/photo-1530587191325-3db32d826c18?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
     if (name.includes('clothing') || name.includes('fashion')) return "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
@@ -64,7 +84,25 @@ export default function Home() {
   };
 
   return (
-    <div className="fade-in">
+    <div className="fade-in" style={{ position: 'relative' }}>
+      {toastMessage && (
+        <div style={{
+          position: 'fixed',
+          top: '20px',
+          right: '20px',
+          backgroundColor: '#d1fae5',
+          color: '#065f46',
+          padding: '1rem 1.5rem',
+          borderRadius: '8px',
+          boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+          zIndex: 9999,
+          fontWeight: '500',
+          animation: 'slideInRight 0.3s ease-out'
+        }}>
+          {toastMessage}
+        </div>
+      )}
+
       {/* Hero Section */}
       <section style={{
         position: 'relative',
@@ -230,46 +268,58 @@ export default function Home() {
             /* <style>{`#cat-scroll::-webkit-scrollbar { display: none; }`}</style> */
           }
 
-          {[
-            { id: 6, name: 'Personal Care', img: catPersonalCare },
-            { id: 5, name: 'Home & Kitchen', img: catHomeKitchen },
-            { id: 42, name: 'Cleaning', img: catCleaning },
-            { id: 44, name: 'Hair Care', img: catHairCare },
-            { id: 45, name: 'Clean Beauty', img: catCleanBeauty },
-            { id: 46, name: 'Kids', img: catKids },
-            { id: 4, name: 'Zero Waste', img: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?auto=format&fit=crop&w=600&q=80' },
-          ].map((cat) => (
-            <Link key={cat.id} to={`/products?category=${cat.id}`} style={{
-              flex: '0 0 280px',
-              height: '350px',
-              position: 'relative',
-              borderRadius: 'var(--radius-md)',
-              overflow: 'hidden',
-              scrollSnapAlign: 'start',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
-            }}>
-              <div style={{
-                position: 'absolute', inset: 0,
-                backgroundImage: `url("${cat.img}")`,
-                backgroundSize: 'cover', backgroundPosition: 'center',
-                transition: 'transform 0.5s'
-              }} className="cat-img-hover"></div>
-              <div style={{
-                position: 'absolute', inset: 0,
-                backgroundColor: 'rgba(0,0,0,0.25)', // Darker tint for better text visibility
-                display: 'flex', alignItems: 'center', justifyContent: 'center'
+          {categories.map((cat) => {
+            const name = cat.category_name;
+            const id = cat.category_id;
+            // Map known category names to local/Unsplash images
+            const imageMap = {
+              'Personal Care': catPersonalCare,
+              'Home & Kitchen': catHomeKitchen,
+              'Cleaning': catCleaning,
+              'Hair Care': catHairCare,
+              'Clean Beauty': catCleanBeauty,
+              'Kids': catKids,
+              'Zero Waste': 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?auto=format&fit=crop&w=600&q=80',
+              'Biodegradable': 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=80',
+            };
+            // Use backend image_url if available, else mapped image, else generic fallback
+            const img = cat.image_url
+              ? `http://localhost:5000/static/uploads/categories/${cat.image_url}`
+              : (imageMap[name] || 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=600&q=80');
+
+            return (
+              <Link key={id} to={`/products?category=${id}`} style={{
+                flex: '0 0 280px',
+                height: '350px',
+                position: 'relative',
+                borderRadius: 'var(--radius-md)',
+                overflow: 'hidden',
+                scrollSnapAlign: 'start',
+                boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
               }}>
-                <h3 style={{
-                  color: 'white',
-                  fontSize: '1.8rem',
-                  fontWeight: '600',
-                  textAlign: 'center',
-                  padding: '0 1rem',
-                  textShadow: '0 2px 4px rgba(0,0,0,0.3)'
-                }}>{cat.name}</h3>
-              </div>
-            </Link>
-          ))}
+                <div style={{
+                  position: 'absolute', inset: 0,
+                  backgroundImage: `url("${img}")`,
+                  backgroundSize: 'cover', backgroundPosition: 'center',
+                  transition: 'transform 0.5s'
+                }} className="cat-img-hover"></div>
+                <div style={{
+                  position: 'absolute', inset: 0,
+                  backgroundColor: 'rgba(0,0,0,0.25)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}>
+                  <h3 style={{
+                    color: 'white',
+                    fontSize: '1.8rem',
+                    fontWeight: '600',
+                    textAlign: 'center',
+                    padding: '0 1rem',
+                    textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+                  }}>{name}</h3>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

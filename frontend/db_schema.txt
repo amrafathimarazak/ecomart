@@ -1,40 +1,199 @@
---- tbl_delivery ---
-  delivery_id (int)
-  cart_id (int)
-  payment_id (int)
-  courier_id (int)
-  assigndate (date)
-  delivery_address (text)
-  status (varchar(25))
---- tbl_cartmaster ---
-  cart_id (int)
-  customer_id (int)
-  createddate (datetime)
-  totalamount (decimal(10,2))
-  status (varchar(50))
-  cancel_reason (varchar(255))
---- tbl_payment ---
-  payment_id (int)
-  cart_id (int)
-  card_id (int)
-  payment_mode (enum('cash','online','upi','card'))
-  payment_date (datetime)
-  amount (decimal(10,2))
---- tbl_customer ---
-  customer_id (int)
-  login_id (int)
-  cust_fname (varchar(25))
-  cust_lname (varchar(25))
-  cust_phone (bigint)
-  cust_mail (varchar(100))
-  cust_address (varchar(255))
-  cust_pin (varchar(6))
-  createdat (datetime)
---- tbl_courier ---
-  courier_id (int)
-  staff_id (int)
-  email (varchar(25))
-  courier_name (varchar(25))
-  courier_addr (varchar(50))
-  courier_ph (varchar(20))
-  login_id (int)
+
+### Table: tbl_address
+- address_id (int)
+- customer_id (int)
+- address_line (text)
+- pin_code (varchar(10))
+- is_default (tinyint(1))
+- created_at (datetime)
+
+### Table: tbl_card
+- card_id (int)
+- customer_id (int)
+- card_name (varchar(30))
+- card_number (varchar(20))
+- card_cvv (varchar(4))
+- expirydate (date)
+
+### Table: tbl_cartchild
+- cartchild_id (int)
+- cart_id (int)
+- item_id (int)
+- quantity (int)
+- price (decimal(10,2))
+
+### Table: tbl_cartmaster
+- cart_id (int)
+- customer_id (int)
+- createddate (datetime)
+- totalamount (decimal(10,2))
+- status (varchar(50))
+- cancel_reason (varchar(255))
+
+### Table: tbl_category
+- category_id (int)
+- category_name (varchar(20))
+- description (varchar(30))
+- image_url (varchar(255))
+
+### Table: tbl_courier
+- courier_id (int)
+- staff_id (int)
+- email (varchar(25))
+- courier_name (varchar(25))
+- courier_addr (varchar(50))
+- courier_ph (varchar(20))
+- login_id (int)
+
+### Table: tbl_customer
+- customer_id (int)
+- login_id (int)
+- cust_fname (varchar(25))
+- cust_lname (varchar(25))
+- cust_phone (bigint)
+- cust_mail (varchar(100))
+- cust_address (varchar(255))
+- cust_pin (varchar(6))
+- createdat (datetime)
+
+### Table: tbl_delivery
+- delivery_id (int)
+- cart_id (int)
+- payment_id (int)
+- courier_id (int)
+- assigndate (date)
+- delivery_address (text)
+- status (varchar(25))
+
+### Table: tbl_department
+- dept_id (int)
+- dept_name (varchar(100))
+
+### Table: tbl_feedback
+- feedback_id (int)
+- customer_id (int)
+- item_id (int)
+- rating (int)
+- reviewtext (text)
+- feedbackdate (datetime)
+
+### Table: tbl_item
+- item_id (int)
+- category_id (int)
+- vendor_id (int)
+- subcategory_id (int)
+- item_name (varchar(255))
+- item_description (varchar(30))
+- item_price (decimal(10,2))
+- item_stock (int)
+- expirydate (date)
+- ecocertification (varchar(50))
+- item_image (varchar(255))
+- image_url (varchar(255))
+- description (text)
+- sustainability_description (text)
+- packaging (text)
+- origin (text)
+- materials (text)
+- product_care (text)
+- end_of_life (text)
+- buying_options (json)
+
+### Table: tbl_login
+- login_id (int)
+- password (varchar(25))
+- logintype (varchar(25))
+- email (varchar(50))
+
+### Table: tbl_order_details
+- detail_id (int)
+- order_id (int)
+- item_id (int)
+- quantity (int)
+- price_at_purchase (decimal(10,2))
+
+### Table: tbl_order_master
+- order_id (int)
+- customer_id (int)
+- total_amount (decimal(10,2))
+- payment_mode (varchar(50))
+- status (varchar(50))
+- shipping_address (text)
+- order_date (datetime)
+
+### Table: tbl_password_resets
+- id (int)
+- email (varchar(255))
+- token (varchar(255))
+- created_at (datetime)
+
+### Table: tbl_payment
+- payment_id (int)
+- cart_id (int)
+- card_id (int)
+- payment_mode (enum('cash','online','upi','card'))
+- payment_date (datetime)
+- amount (decimal(10,2))
+
+### Table: tbl_product_categories
+- id (int)
+- item_id (int)
+- category_id (int)
+
+### Table: tbl_product_images
+- image_id (int)
+- item_id (int)
+- image_url (varchar(255))
+
+### Table: tbl_purchasechild
+- purchase_child_id (int)
+- purchase_id (int)
+- item_id (int)
+- quantity (int)
+
+### Table: tbl_purchasemaster
+- purchase_id (int)
+- vendor_id (int)
+- purchase_date (date)
+- totalamount (decimal(10,2))
+- status (varchar(15))
+
+### Table: tbl_review
+- review_id (int)
+- item_id (int)
+- customer_id (int)
+- rating (int)
+- comment (text)
+- created_at (datetime)
+
+### Table: tbl_staff
+- staff_id (int)
+- login_id (int)
+- f_name (varchar(25))
+- l_name (varchar(25))
+- staff_phone (bigint)
+- staff_mail (varchar(25))
+- destination (varchar(25))
+- staff_addr (varchar(40))
+- hiredate (date)
+
+### Table: tbl_subcategory
+- subcategory_id (int)
+- category_id (int)
+- subcategory_name (varchar(25))
+- image_url (varchar(255))
+
+### Table: tbl_vendor
+- vendor_id (int)
+- staff_id (int)
+- vendor_name (varchar(25))
+- vendor_phone (varchar(15))
+- vendor_email (varchar(25))
+- vendor_address (varchar(50))
+- ecocertified (tinyint(1))
+
+### Table: tbl_wishlist
+- wishlist_id (int)
+- customer_id (int)
+- item_id (int)
+- addeddate (datetime)

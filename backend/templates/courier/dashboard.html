@@ -174,6 +174,12 @@
                             <rect x="3" y="14" width="7" height="7" />
                         </svg>
                         My Deliveries</a></li>
+                <li><a href="{{ url_for('courier_profile') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        My Profile</a></li>
             </ul>
             <a href="{{ url_for('logout') }}"
                 style="display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;border-radius:8px;color:#f87171;margin-top:auto;">
@@ -239,11 +245,19 @@
                         <p class="mb-0 text-muted" style="font-size:0.85rem;">Assigned: {{ d.assigndate }} &nbsp;·&nbsp;
                             Amount: <strong>₹{{ "%.2f"|format(d.totalamount) }}</strong></p>
                     </div>
+                    {% if d.delivery_status == 'Assigned' %}
+                    <form action="{{ url_for('courier_accept_job') }}" method="POST"
+                        onsubmit="return confirm('Accept Order #{{ d.cart_id }} for delivery?')">
+                        <input type="hidden" name="delivery_id" value="{{ d.delivery_id }}">
+                        <button type="submit" class="btn-deliver" style="background-color: #f59e0b;">Accept Job</button>
+                    </form>
+                    {% elif d.delivery_status == 'Out for Delivery' or d.delivery_status == 'Accepted' %}
                     <form action="{{ url_for('courier_mark_delivered') }}" method="POST"
                         onsubmit="return confirm('Mark Order #{{ d.cart_id }} as Delivered?')">
                         <input type="hidden" name="delivery_id" value="{{ d.delivery_id }}">
                         <button type="submit" class="btn-deliver">Mark Delivered ✓</button>
                     </form>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}

@@ -6,13 +6,34 @@ export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState(() => {
-        const localData = localStorage.getItem('cart');
+        const storedUser = localStorage.getItem('user');
+        const user = storedUser ? JSON.parse(storedUser) : null;
+        const customerId = user?.details?.customer_id;
+        const key = customerId ? `cart_${customerId}` : 'cart_guest';
+        
+        const localData = localStorage.getItem(key);
         return localData ? JSON.parse(localData) : [];
     });
 
+    const [currentCartKey, setCurrentCartKey] = useState(() => {
+        const storedUser = localStorage.getItem('user');
+        const user = storedUser ? JSON.parse(storedUser) : null;
+        return user?.details?.customer_id ? `cart_${user.details.customer_id}` : 'cart_guest';
+    });
+
     useEffect(() => {
-        localStorage.setItem('cart', JSON.stringify(cartItems));
-    }, [cartItems]);
+        localStorage.setItem(currentCartKey, JSON.stringify(cartItems));
+    }, [cartItems, currentCartKey]);
+
+    const loadCart = () => {
+        const storedUser = localStorage.getItem('user');
+        const user = storedUser ? JSON.parse(storedUser) : null;
+        const key = user?.details?.customer_id ? `cart_${user.details.customer_id}` : 'cart_guest';
+        
+        const localData = localStorage.getItem(key);
+        setCartItems(localData ? JSON.parse(localData) : []);
+        setCurrentCartKey(key);
+    };
 
     // Fetch live product data (like stock) for items currently in cart
     useEffect(() => {
@@ -24,17 +45,25 @@ export const CartProvider = ({ children }) => {
                 const products = await response.json();
 
                 let updated = false;
-                const newCartItems = cartItems.map(cartItem => {
+                const newCartItems = [];
+                
+                for (const cartItem of cartItems) {
                     const liveProduct = products.find(p => p.item_id === cartItem.item_id);
                     if (liveProduct) {
-                        // If stock has changed, update it so our components can react
+                        let newItem = { ...cartItem, item_stock: liveProduct.item_stock, item_price: liveProduct.item_price };
+                        
+                        // Update stock and price
                         if (cartItem.item_stock !== liveProduct.item_stock || cartItem.item_price !== liveProduct.item_price) {
                             updated = true;
-                            return { ...cartItem, item_stock: liveProduct.item_stock, item_price: liveProduct.item_price };
                         }
+                        
+                        newCartItems.push(newItem);
+                    } else {
+                         // Product no longer exists
+                         updated = true;
+                         alert(`Ah! Sorry, ${cartItem.item_name} is no longer available.`);
                     }
-                    return cartItem;
-                });
+                }
 
                 if (updated) {
                     setCartItems(newCartItems); // This will then trigger the localStorage save
@@ -96,6 +125,27 @@ export const CartProvider = ({ children }) => {
         setCartItems([]);
     };
 
+    const reorderItems = (items) => {
+        setCartItems(prevItems => {
+            let nextItems = [...prevItems];
+            items.forEach(newItem => {
+                const existingIndex = nextItems.findIndex(item => item.item_id === newItem.item_id);
+                if (existingIndex > -1) {
+                    // Update quantity if item exists, but respect stock
+                    const newQty = nextItems[existingIndex].quantity + newItem.quantity;
+                    const stock = newItem.item_stock || 999;
+                    nextItems[existingIndex].quantity = Math.min(newQty, stock);
+                } else {
+                    // Add new item, respect stock
+                    const stock = newItem.item_stock || 999;
+                    const finalQty = Math.min(newItem.quantity, stock);
+                    nextItems.push({ ...newItem, quantity: finalQty });
+                }
+            });
+            return nextItems;
+        });
+    };
+
     const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
     const cartTotal = cartItems.reduce((acc, item) => acc + (item.item_price * item.quantity), 0);
 
@@ -106,6 +156,8 @@ export const CartProvider = ({ children }) => {
             removeFromCart,
             updateQuantity,
             clearCart,
+            loadCart,
+            reorderItems,
             cartCount,
             cartTotal
         }}>

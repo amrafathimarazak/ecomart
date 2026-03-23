@@ -1,9 +1,55 @@
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import api from '../services/api';
 
 export default function Cart() {
   const navigate = useNavigate();
   const { cartItems, removeFromCart, updateQuantity, cartTotal } = useCart();
+  const [wishlist, setWishlist] = useState([]);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const fetchUserAndWishlist = async () => {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        if (parsedUser.type === 'customer' && parsedUser.details && parsedUser.details.customer_id) {
+          try {
+            const response = await api.get(`/api/wishlist?customer_id=${parsedUser.details.customer_id}`);
+            setWishlist(response.data.map(item => item.item_id));
+          } catch (error) {
+            console.error('Error fetching wishlist:', error);
+          }
+        }
+      }
+    };
+    fetchUserAndWishlist();
+  }, []);
+
+  const handleWishlistToggle = async (e, productId) => {
+    e.preventDefault();
+    if (!user || user.type !== 'customer') {
+      alert('Please login as a customer to add items to wishlist.');
+      return;
+    }
+
+    try {
+      const response = await api.post('/api/wishlist/toggle', {
+        customer_id: user.details.customer_id,
+        item_id: productId
+      });
+
+      if (response.data.status === 'added') {
+        setWishlist([...wishlist, productId]);
+      } else if (response.data.status === 'removed') {
+        setWishlist(wishlist.filter(id => id !== productId));
+      }
+    } catch (error) {
+      console.error('Error toggling wishlist:', error);
+    }
+  };
 
   const getProductImage = (product) => {
     if (product.item_image && (product.item_image.startsWith('http') || product.item_image.startsWith('data:'))) return product.item_image;
@@ -57,13 +103,11 @@ export default function Cart() {
                   {item.item_stock === 0 && (
                     <div style={{ marginTop: '0.5rem' }}>
                       <span style={{ fontSize: '0.8rem', color: '#ef4444', fontWeight: 'bold', padding: '4px 8px', background: '#fee2e2', borderRadius: '4px' }}>Out of Stock</span>
-                      <p style={{ fontSize: '0.8rem', color: '#ef4444', marginTop: '4px', marginBottom: 0 }}>Please remove this item to checkout.</p>
                     </div>
                   )}
                   {item.item_stock > 0 && item.quantity > item.item_stock && (
                     <div style={{ marginTop: '0.5rem' }}>
                       <span style={{ fontSize: '0.8rem', color: '#f59e0b', fontWeight: 'bold', padding: '4px 8px', background: '#fef3c7', borderRadius: '4px' }}>Only {item.item_stock} left</span>
-                      <p style={{ fontSize: '0.8rem', color: '#f59e0b', marginTop: '4px', marginBottom: 0 }}>Please reduce quantity to checkout.</p>
                     </div>
                   )}
                 </div>
@@ -84,12 +128,29 @@ export default function Cart() {
                     >+</button>
                   </div>
 
-                  <button
-                    onClick={() => removeFromCart(item.item_id)}
-                    style={{ background: 'none', border: 'none', color: '#e76f51', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}
-                  >
-                    Remove
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
+                    <button
+                      onClick={(e) => handleWishlistToggle(e, item.item_id)}
+                      style={{ background: 'none', border: 'none', color: wishlist.includes(item.item_id) ? '#ff4d4f' : '#888', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                      title={wishlist.includes(item.item_id) ? "Remove from wishlist" : "Add to wishlist"}
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill={wishlist.includes(item.item_id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => removeFromCart(item.item_id)}
+                      style={{ background: 'none', border: 'none', color: '#e76f51', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                      title="Remove from cart"
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

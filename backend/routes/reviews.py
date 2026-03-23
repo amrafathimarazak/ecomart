@@ -11,13 +11,13 @@ def get_reviews(item_id):
 
     try:
         cursor = conn.cursor(dictionary=True)
-        # Fetch reviews with customer names
+        # Fetch reviews with customer names (filtering out hidden ones)
         sql = """
             SELECT r.review_id, r.rating, r.comment, r.created_at, 
                    c.cust_fname, c.cust_lname
             FROM tbl_review r
             JOIN tbl_customer c ON r.customer_id = c.customer_id
-            WHERE r.item_id = %s
+            WHERE r.item_id = %s AND (r.is_hidden = 0 OR r.is_hidden IS NULL)
             ORDER BY r.created_at DESC
         """
         cursor.execute(sql, (item_id,))

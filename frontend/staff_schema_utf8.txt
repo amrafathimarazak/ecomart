@@ -1,0 +1,9 @@
+﻿staff_id - int - Nullable: NO
+login_id - int - Nullable: YES
+f_name - varchar(25) - Nullable: NO
+l_name - varchar(25) - Nullable: NO
+staff_phone - bigint - Nullable: NO
+staff_mail - varchar(25) - Nullable: NO
+destination - varchar(25) - Nullable: NO
+staff_addr - varchar(40) - Nullable: NO
+hiredate - date - Nullable: NO

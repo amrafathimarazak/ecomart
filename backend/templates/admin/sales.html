@@ -7,6 +7,11 @@
     <title>Sales Overview - ECOMART Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
     <style>
         :root {
             --primary: #2F5233;
@@ -45,6 +50,7 @@
             height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
         }
 
         .brand {
@@ -138,6 +144,72 @@
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
+
+        /* DataTable Button Styling Overrides */
+        .dt-buttons .dt-button {
+            background: white !important;
+            border: 1px solid #ddd !important;
+            border-radius: 6px !important;
+            padding: 6px 14px !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            color: #555 !important;
+            transition: all 0.2s ease !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+            margin-right: 8px !important;
+            margin-bottom: 10px !important;
+        }
+
+        .dt-buttons .dt-button:hover {
+            background: #f8f9fa !important;
+            border-color: #ccc !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .dt-buttons .buttons-pdf {
+            color: #dc3545 !important;
+            border-color: #dc3545 !important;
+        }
+
+        .dt-buttons .buttons-pdf:hover {
+            background: #dc3545 !important;
+            color: white !important;
+        }
+
+        .dt-buttons .buttons-csv {
+            color: #0d6efd !important;
+            border-color: #0d6efd !important;
+        }
+
+        .dt-buttons .buttons-csv:hover {
+            background: #0d6efd !important;
+            color: white !important;
+        }
+
+        .dt-buttons .buttons-print {
+            color: #0dcaf0 !important;
+            border-color: #0dcaf0 !important;
+        }
+
+        .dt-buttons .buttons-print:hover {
+            background: #0dcaf0 !important;
+            color: white !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(47, 82, 51, 0.2);
+        }
     </style>
 </head>
 
@@ -151,7 +223,8 @@
                 ECOMART <span style="font-weight:300; font-size:0.8em; opacity:0.7; margin-left:5px">ADMIN</span>
             </div>
             <ul class="nav-links">
-                <li><a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint=='admin_dashboard'
+                        %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7" />
                             <rect x="14" y="3" width="7" height="7" />
@@ -160,80 +233,76 @@
                         </svg>
                         Dashboard
                     </a></li>
-                <li><a href="{{ url_for('admin_sales') }}" {% if request.endpoint == 'admin_sales' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_sales') }}" {% if request.endpoint=='admin_sales' %}class="active" {%
+                        endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="1" x2="12" y2="23" />
                             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                         </svg>
                         Sales
                     </a></li>
-                <li><a href="{{ url_for('admin_orders') }}" {% if request.endpoint == 'admin_orders' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_categories') }}" {% if request.endpoint=='admin_categories' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <line x1="16" y1="13" x2="8" y2="13"></line>
-                            <line x1="16" y1="17" x2="8" y2="17"></line>
-                            <polyline points="10 9 9 9 8 9"></polyline>
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                         </svg>
-                        Orders
+                        Category and Subcategory Management
                     </a></li>
-                <li><a href="{{ url_for('admin_products') }}" {% if request.endpoint == 'admin_products' and not request.args.get('filter') %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_products') }}" {% if request.endpoint=='admin_products' and not
+                        request.args.get('filter') %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                             <line x1="3" y1="6" x2="21" y2="6" />
                             <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
-                        Products
+                        Product Management
                     </a></li>
-                <li><a href="{{ url_for('admin_products') }}?filter=low_stock" {% if request.endpoint == 'admin_products' and request.args.get('filter') == 'low_stock' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_vendors') }}" {% if request.endpoint=='admin_vendors' %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                            <line x1="12" y1="9" x2="12" y2="13" />
-                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                            <path d="M3 21h18" /><path d="M5 21V7l8-4 8 4v14" /><path d="M17 21v-8H7v8" />
                         </svg>
-                        Low Stock Items
+                        Vendor and Purchase Management
                     </a></li>
-                <li><a href="{{ url_for('admin_staff') }}" {% if request.endpoint == 'admin_staff' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_couriers') }}" {% if request.endpoint in ['admin_couriers', 'admin_add_courier', 'admin_edit_courier'] %}class="active" {% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                        Courier Management
+                    </a></li>
+                <li><a href="{{ url_for('admin_orders') }}" {% if request.endpoint=='admin_orders' %}class="active" {% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Courier Assignment &amp; Delivery Management
+                    </a></li>
+                
+                <li><a href="{{ url_for('admin_staff') }}" {% if request.endpoint=='admin_staff' %}class="active" {%
+                        endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M20 7h-9" />
                             <path d="M14 17H5" />
                             <circle cx="17" cy="17" r="3" />
                             <circle cx="7" cy="7" r="3" />
                         </svg>
-                        Staff
+                        Staff Management
                     </a></li>
-                <li><a href="{{ url_for('admin_customers') }}" {% if request.endpoint == 'admin_customers' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_customers') }}" {% if request.endpoint=='admin_customers'
+                        %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                             <circle cx="9" cy="7" r="4" />
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                         </svg>
-                        Customers
+                        Customer Management
                     </a></li>
-                <li><a href="{{ url_for('admin_vendors') }}" {% if request.endpoint == 'admin_vendors' %}class="active"{% endif %}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 21h18" />
-                            <path d="M5 21V7l8-4 8 4v14" />
-                            <path d="M17 21v-8H7v8" />
-                        </svg>
-                        Vendors
-                    </a></li>
-                <li><a href="{{ url_for('admin_deliveries') }}" {% if request.endpoint == 'admin_deliveries' %}class="active"{% endif %}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="1" y="3" width="15" height="13" />
-                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                            <circle cx="5.5" cy="18.5" r="2.5" />
-                            <circle cx="18.5" cy="18.5" r="2.5" />
-                        </svg>
-                        Deliveries
-                    </a></li>
-                <li><a href="{{ url_for('admin_feedbacks') }}" {% if request.endpoint == 'admin_feedbacks' %}class="active"{% endif %}>
+                <li><a href="{{ url_for('admin_feedbacks') }}" {% if request.endpoint=='admin_feedbacks'
+                        %}class="active" {% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path
                                 d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                         </svg>
-                        Feedbacks
+                        Feedback and Review Management
                     </a></li>
 
                 <li><a href="{{ url_for('logout') }}" class="logout">
@@ -262,20 +331,25 @@
                         <h2 style="font-size: 1.5rem; color: #444; margin: 0; margin-bottom: 5px;">Sales Overview</h2>
                         <h3 style="font-size: 2rem; color: var(--primary); margin: 0;" id="salesAmount">Loading...</h3>
                     </div>
-                    <div class="btn-group" role="group" aria-label="Sales Filters">
-                        <button type="button" class="sales-filter-btn active-filter" data-period="all"
-                            style="padding: 8px 16px; border: 1px solid #ddd; background: var(--primary); color: white; border-radius: 6px 0 0 6px; cursor: pointer; font-family: inherit;">All
-                            Time</button>
-                        <button type="button" class="sales-filter-btn" data-period="monthly"
-                            style="padding: 8px 16px; border: 1px solid #ddd; border-left: none; background: white; color: #555; cursor: pointer; font-family: inherit;">Monthly</button>
-                        <button type="button" class="sales-filter-btn" data-period="weekly"
-                            style="padding: 8px 16px; border: 1px solid #ddd; border-left: none; background: white; color: #555; cursor: pointer; font-family: inherit;">Weekly</button>
-                        <button type="button" class="sales-filter-btn" data-period="daily"
-                            style="padding: 8px 16px; border: 1px solid #ddd; border-left: none; background: white; color: #555; border-radius: 0 6px 6px 0; cursor: pointer; font-family: inherit;">Daily</button>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center">
+                            <input type="text" id="customerSearch" class="form-control" placeholder="Search Customer..." style="padding: 8px 16px; border-radius: 6px 0 0 6px; border: 1px solid #ddd; max-width: 220px; font-family: inherit;">
+                            <button id="searchBtn" class="btn btn-primary" style="padding: 8px 16px; border-radius: 0 6px 6px 0; background-color: var(--primary); border-color: var(--primary);"><i class="bi bi-search"></i> Search</button>
+                        </div>
+                        <div class="btn-group" role="group" aria-label="Sales Filters">
+                            <button type="button" class="sales-filter-btn active-filter" data-period="all"
+                                style="padding: 8px 16px; border: 1px solid #ddd; background: var(--primary); color: white; border-radius: 6px 0 0 6px; cursor: pointer; font-family: inherit;">All
+                                Time</button>
+                            <button type="button" class="sales-filter-btn" data-period="monthly"
+                                style="padding: 8px 16px; border: 1px solid #ddd; border-left: none; background: white; color: #555; cursor: pointer; font-family: inherit;">Monthly</button>
+                            <button type="button" class="sales-filter-btn" data-period="weekly"
+                                style="padding: 8px 16px; border: 1px solid #ddd; border-left: none; background: white; color: #555; cursor: pointer; font-family: inherit;">Weekly</button>
+                            <button type="button" class="sales-filter-btn" data-period="daily"
+                                style="padding: 8px 16px; border: 1px solid #ddd; border-left: none; background: white; color: #555; border-radius: 0 6px 6px 0; cursor: pointer; font-family: inherit;">Daily</button>
+                        </div>
                     </div>
                 </div>
-                <p style="color: #666; font-size: 0.9rem; margin: 0;" id="salesLabel">Total revenue from all completed
-                    orders.</p>
+                <p style="color: #666; font-size: 0.9rem; margin: 0;" id="salesLabel">Total revenue from filtered orders.</p>
             </section>
 
             <!-- Charts Section -->
@@ -298,37 +372,29 @@
                 </div>
             </div>
 
-            <!-- Table Section -->
-            <section
-                style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);">
-                <h3 style="font-size: 1.1rem; color: #333; margin-bottom: 1rem;">Delivered Orders in Period</h3>
-                <div style="overflow-x: auto; background: white; border: 1px solid #eee; border-radius: 8px;">
-                    <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
-                        <thead style="background: #f8f9fa;">
-                            <tr>
-                                <th
-                                    style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
-                                    Order ID</th>
-                                <th
-                                    style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
-                                    Date</th>
-                                <th
-                                    style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
-                                    Customer</th>
-                                <th
-                                    style="padding: 12px 16px; text-align: right; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">
-                                    Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody id="deliveredTableBody">
-                            <tr>
-                                <td colspan="4" style="text-align: center; padding: 20px; color: #999;">Loading
-                                    orders...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+            <!-- Tables Section -->
+            <div class="mb-4">
+                <section style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);">
+                    <h3 style="font-size: 1.1rem; color: #333; margin-bottom: 1rem;">Delivered Orders in Period</h3>
+                    <div style="overflow-x: auto; background: white; border: 1px solid #eee; border-radius: 8px; padding: 15px;">
+                        <table id="salesTable" class="display" style="width: 100%; min-width: 600px;">
+                            <thead style="background: #f8f9fa;">
+                                <tr>
+                                    <th style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">Order ID</th>
+                                    <th style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">Date</th>
+                                    <th style="padding: 12px 16px; text-align: left; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">Customer</th>
+                                    <th style="padding: 12px 16px; text-align: right; border-bottom: 2px solid #ddd; color: #666; font-weight: 600;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deliveredTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 20px; color: #999;">Loading orders...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
         </main>
     </div>
 
@@ -495,6 +561,8 @@
             };
 
             const fetchSales = (period) => {
+                const statusVal = 'all'; // Defaulting to 'all' which the backend turns into 'Delivered' automatically.
+                const searchVal = document.getElementById('customerSearch').value;
                 const totalEl = document.getElementById('salesAmount');
                 const tbody = document.getElementById('deliveredTableBody');
 
@@ -505,10 +573,15 @@
                 if (timelineChartInstance) timelineChartInstance.destroy();
                 if (categoryChartInstance) categoryChartInstance.destroy();
 
-                fetch(`/api/admin/sales?period=${period}`, { credentials: 'include' })
+                fetch(`/api/admin/sales?period=${period}&status=${statusVal}&search=${encodeURIComponent(searchVal)}`, { credentials: 'include' })
                     .then(res => res.json())
                     .then(data => {
                         totalEl.innerText = '₹' + parseFloat(data.total_sales).toFixed(2);
+
+                        // Clear existing datatable if initialized
+                        if ($.fn.DataTable.isDataTable('#salesTable')) {
+                            $('#salesTable').DataTable().destroy();
+                        }
 
                         // Populate Table
                         if (data.delivered_list && data.delivered_list.length > 0) {
@@ -521,8 +594,27 @@
                                 </tr>
                             `).join('');
                         } else {
-                            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: #999;">No completed orders in this period.</td></tr>';
+                            tbody.innerHTML = '';
                         }
+
+                        // Initialize DataTable
+                        $('#salesTable').DataTable({
+                            dom: '<"row"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"rt>><"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                            buttons: [
+                                { extend: 'pdf', text: '<i class="bi bi-filetype-pdf"></i> PDF' },
+                                { extend: 'print', text: '<i class="bi bi-printer"></i> Print' }
+                            ],
+                            searching: false,
+                            pageLength: 10,
+                            order: [[1, 'desc']], // Sort by date descending
+                            language: {
+                                emptyTable: "No completed orders in this period."
+                            },
+                            drawCallback: function (settings) {
+                                var pagination = $(this).closest('.dataTables_wrapper').find('.dataTables_paginate');
+                                pagination.toggle(this.api().page.info().pages > 1);
+                            }
+                        });
 
                         // Initialize Charts
                         if (data.timeline && data.timeline.labels.length > 0) {
@@ -573,8 +665,29 @@
                     fetchSales(e.target.dataset.period);
                 });
             });
+
+            // Set up customer search event listeners
+            document.getElementById('searchBtn').addEventListener('click', () => {
+                const activePeriod = document.querySelector('.active-filter').dataset.period;
+                fetchSales(activePeriod);
+            });
+            
+            document.getElementById('customerSearch').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const activePeriod = document.querySelector('.active-filter').dataset.period;
+                    fetchSales(activePeriod);
+                }
+            });
         });
     </script>
+    <!-- DataTables JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
 </body>
 
 </html>

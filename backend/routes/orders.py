@@ -206,83 +206,7 @@ def update_order_status():
             cursor.close()
         conn.close()
 
-@orders_bp.route('/api/orders/cancel', methods=['POST'])
-def cancel_order():
-    data = request.get_json()
-    order_id = data.get('order_id')
-    reason = data.get('reason')
-    
-    if not order_id or not reason:
-        return jsonify({'error': 'Missing required fields for cancellation'}), 400
 
-    conn = get_db_connection()
-    if not conn:
-        return jsonify({'error': 'Database connection failed'}), 500
-
-    try:
-        cursor = conn.cursor(dictionary=True)
-        
-        # Cancellable only if order hasn't shipped yet
-        CANCELLABLE_STATUSES = ('ordered', 'Processing')
-        cursor.execute("""
-            SELECT cm.status, p.payment_mode
-            FROM tbl_cartmaster cm
-            LEFT JOIN tbl_payment p ON cm.cart_id = p.cart_id
-            WHERE cm.cart_id = %s
-        """, (order_id,))
-        order = cursor.fetchone()
-        
-        if not order:
-            return jsonify({'error': 'Order not found'}), 404
-            
-        if order['status'] not in CANCELLABLE_STATUSES:
-            return jsonify({'error': f"Cancellation is not possible once an order has been shipped. Current status: {order['status']}"}), 400
-            
-        # 1. Update status and save reason
-        update_sql = "UPDATE tbl_cartmaster SET status = 'Cancelled', cancel_reason = %s WHERE cart_id = %s"
-        cursor.execute(update_sql, (reason, order_id))
-        
-        # 2. Restore item stock
-        cursor.execute("SELECT item_id, quantity FROM tbl_cartchild WHERE cart_id = %s", (order_id,))
-        cart_items = cursor.fetchall()
-        
-        restore_sql = "UPDATE tbl_item SET item_stock = item_stock + %s WHERE item_id = %s"
-        for item in cart_items:
-            cursor.execute(restore_sql, (item['quantity'], item['item_id']))
-            
-        # Get user info for email
-        cursor.execute("""
-            SELECT l.email, c.cust_fname 
-            FROM tbl_cartmaster cm
-            JOIN tbl_customer c ON cm.customer_id = c.customer_id
-            JOIN tbl_login l ON c.login_id = l.login_id
-            WHERE cm.cart_id = %s
-        """, (order_id,))
-        user_info = cursor.fetchone()
-
-        conn.commit()
-
-        # Send Cancellation Email
-        if user_info:
-            send_order_cancelled_email(
-                user_email=user_info['email'],
-                user_name=user_info['cust_fname'] or 'Customer',
-                order_id=order_id
-            )
-
-        payment_mode = order.get('payment_mode', 'cash')
-        return jsonify({
-            'message': 'Order cancelled successfully',
-            'payment_mode': payment_mode  # So frontend can show refund note for card payments
-        }), 200
-        
-    except Exception as e:
-        conn.rollback()
-        return jsonify({'error': str(e)}), 500
-    finally:
-        if 'cursor' in locals():
-            cursor.close()
-        conn.close()
 
 @orders_bp.route('/api/orders/track/<int:order_id>', methods=['GET'])
 def track_order(order_id):
@@ -322,6 +246,34 @@ def track_order(order_id):
             'delivery': delivery_info,
             'items': items
         }), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        if 'cursor' in locals():
+            cursor.close()
+        conn.close()
+
+@orders_bp.route('/api/orders/reorder/<int:old_cart_id>', methods=['GET'])
+def get_reorder_items(old_cart_id):
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'error': 'Database connection failed'}), 500
+
+    try:
+        cursor = conn.cursor(dictionary=True)
+        # Fetch items from the old order
+        cursor.execute("""
+            SELECT cc.item_id, cc.quantity, cc.price as item_price, i.item_name, i.item_image, i.item_stock
+            FROM tbl_cartchild cc
+            JOIN tbl_item i ON cc.item_id = i.item_id
+            WHERE cc.cart_id = %s
+        """, (old_cart_id,))
+        items = cursor.fetchall()
+        
+        if not items:
+            return jsonify({'error': 'No items found for this order'}), 404
+            
+        return jsonify(items), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
     finally:

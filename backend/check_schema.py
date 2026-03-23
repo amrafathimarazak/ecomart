@@ -1,7 +1,4 @@
-
 import mysql.connector
-import json
-import sys
 
 db_config = {
     'host': 'localhost',
@@ -15,16 +12,30 @@ def check_schema():
         conn = mysql.connector.connect(**db_config)
         cursor = conn.cursor(dictionary=True)
         
-        print("--- DESCRIBE tbl_item ---")
-        cursor.execute("DESCRIBE tbl_item")
-        columns = cursor.fetchall()
-        print(json.dumps(columns, indent=2))
+        print("--- TABLES ---")
+        cursor.execute("SHOW TABLES")
+        tables = cursor.fetchall()
+        for t in tables:
+            print(list(t.values())[0])
             
+        print("\n--- tbl_category ---")
+        cursor.execute("DESCRIBE tbl_category")
+        cols = cursor.fetchall()
+        for c in cols:
+            print(f"{c['Field']}: {c['Type']}")
+            
+        print("\n--- tbl_subcategory ---")
+        try:
+            cursor.execute("DESCRIBE tbl_subcategory")
+            cols = cursor.fetchall()
+            for c in cols:
+                print(f"{c['Field']}: {c['Type']}")
+        except Exception as e:
+            print(f"Error describing tbl_subcategory: {e}")
+            
+        conn.close()
     except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
-    finally:
-        if 'conn' in locals() and conn.is_connected():
-            conn.close()
+        print(f"Main Error: {e}")
 
 if __name__ == "__main__":
     check_schema()

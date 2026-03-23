@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Inventory Management - ECOMART Staff</title>
+    <title>Product Management - ECOMART Staff</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -16,6 +16,8 @@
             --dark: #333;
             --danger: #dc3545;
         }
+
+        #extraFieldsRow { display: none; }
 
         body {
             font-family: 'Outfit', sans-serif;
@@ -142,13 +144,46 @@
                         </svg>
                         My Profile
                     </a></li>
+                <li><a href="{{ url_for('staff_sales') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        Sales
+                    </a></li>
+                <li><a href="{{ url_for('staff_vendors') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4 8 4v14" />
+                            <path d="M17 21v-8H7v8" />
+                        </svg>
+                        Vendor Management
+                    </a></li>
                 <li><a href="{{ url_for('staff_inventory') }}" class="active">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                             <line x1="3" y1="6" x2="21" y2="6" />
                             <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
-                        Inventory
+                        Product Management
+                    </a></li>
+                <li><a href="{{ url_for('staff_deliveries') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13" />
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                            <circle cx="5.5" cy="18.5" r="2.5" />
+                            <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        Delivery Management
+                    </a></li>
+                <li><a href="{{ url_for('staff_couriers') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13" />
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                            <circle cx="5.5" cy="18.5" r="2.5" />
+                            <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        Courier Management
                     </a></li>
                 <li><a href="{{ url_for('staff_orders') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -158,31 +193,13 @@
                             <line x1="16" y1="17" x2="8" y2="17" />
                             <polyline points="10 9 9 9 8 9" />
                         </svg>
-                        Orders
+                        Courier Assignment
                     </a></li>
-                <li><a href="{{ url_for('staff_deliveries') }}">
+                <li><a href="{{ url_for('staff_feedbacks') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="1" y="3" width="15" height="13" />
-                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                            <circle cx="5.5" cy="18.5" r="2.5" />
-                            <circle cx="18.5" cy="18.5" r="2.5" />
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                         </svg>
-                        Deliveries
-                    </a></li>
-                <li><a href="{{ url_for('staff_vendors') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 21h18" />
-                            <path d="M5 21V7l8-4 8 4v14" />
-                            <path d="M17 21v-8H7v8" />
-                        </svg>
-                        Vendors
-                    </a></li>
-                <li><a href="{{ url_for('staff_sales') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="12" y1="1" x2="12" y2="23" />
-                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                        </svg>
-                        Sales
+                        Feedback Management
                     </a></li>
 
                 <li><a href="{{ url_for('logout') }}" class="logout">
@@ -198,7 +215,7 @@
 
         <main class="main">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>Inventory Management</h2>
+                <h2>Product Management</h2>
                 <button class="btn btn-brand" onclick="openAddModal()">
                     + Add New Product
                 </button>
@@ -220,34 +237,45 @@
                     <table class="table table-hover mb-0 align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-4">Item</th>
+                                <th class="ps-4">ID</th>
+                                <th>Image</th>
+                                <th>Name</th>
                                 <th>Category</th>
                                 <th>Price</th>
-                                <th>Stock Level</th>
-                                <th>Status</th>
+                                <th>Stock</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for item in items %}
                             <tr>
-                                <td class="ps-4 fw-medium">{{ item.item_name }}</td>
-                                <td>{{ item.category_names_str }}</td>
-                                <td>₹ {{ item.item_price }}</td>
-                                <td class="fw-bold">{{ item.item_stock }}</td>
+                                <td class="ps-4">#{{ item.item_id }}</td>
                                 <td>
-                                    {% if item.item_stock == 0 %}
-                                    <span class="badge bg-danger">Out of Stock</span>
-                                    {% elif item.item_stock < 10 %} <span class="badge bg-warning text-dark">Low
-                                        Stock</span>
+                                    <div
+                                        style="width: 40px; height: 40px; background: #eee; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                        {% if item.item_image %}
+                                        <img src="{{ url_for('static', filename='uploads/products/' + item.item_image) }}"
+                                            alt="Product" style="width: 100%; height: 100%; object-fit: cover;">
                                         {% else %}
-                                        <span class="badge bg-success">In Stock</span>
+                                        <span class="text-muted" style="font-size: 0.7rem;">No Img</span>
                                         {% endif %}
+                                    </div>
+                                </td>
+                                <td class="fw-medium">{{ item.item_name }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ item.category_names_str }}</span></td>
+                                <td class="fw-bold">₹{{ item.item_price }}</td>
+                                <td>
+                                    {% if item.item_stock < 10 %} 
+                                    <span class="text-danger fw-bold">{{ item.item_stock }} (Low)</span>
+                                    {% else %}
+                                    <span class="text-success">{{ item.item_stock }}</span>
+                                    {% endif %}
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-outline-primary"
-                                        onclick='openEditModal({{ item|tojson }})'>
-                                        Edit Details
+                                        data-product='{{ item|tojson|safe }}'
+                                        onclick='openEditModal(JSON.parse(this.getAttribute("data-product")))'>
+                                        Edit
                                     </button>
                                 </td>
                             </tr>
@@ -309,64 +337,33 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">Additional Categories (Optional)</label>
-                                <div class="dropdown">
-                                    <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start"
-                                        type="button" id="staffAdditionalCatsDropdown" data-bs-toggle="dropdown"
-                                        aria-expanded="false"
-                                        style="background-color: #fff; border-color: #dee2e6; color: #212529;">
-                                        Select Categories
-                                    </button>
-                                    <ul class="dropdown-menu w-100 p-0" aria-labelledby="staffAdditionalCatsDropdown"
-                                        style="max-height: 200px; overflow-y: auto;">
-                                        <li>
-                                            <h6 class="dropdown-header text-white bg-secondary">Select Category</h6>
-                                        </li>
-                                        {% for c in categories %}
-                                        <li>
-                                            <div class="dropdown-item p-0 position-relative">
-                                                <input
-                                                    class="form-check-input additional-cat-checkbox position-absolute opacity-0"
-                                                    type="checkbox" name="additional_category_ids"
-                                                    value="{{ c.category_id }}" id="cat_check_{{ c.category_id }}"
-                                                    style="left:0; top:0; width:100%; height:100%; cursor:pointer; z-index:1;">
-                                                <label class="form-check-label w-100 p-2 ps-3"
-                                                    for="cat_check_{{ c.category_id }}" style="cursor:pointer;">
-                                                    {{ c.category_name }}
-                                                </label>
-                                            </div>
-                                        </li>
-                                        {% endfor %}
-                                    </ul>
+
+
+                        <div id="extraFieldsRow">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Price (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" name="item_price"
+                                        id="itemPrice" required min="0">
                                 </div>
-                                <div class="form-text">Click categories to select/deselect.</div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Stock Quantity</label>
+                                    <input type="number" class="form-control" name="item_stock" id="itemStock" required
+                                        min="0">
+                                    <div class="form-text" id="qtyHelp">Directly set the current stock quantity here.</div>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Price (₹)</label>
-                                <input type="number" step="0.01" class="form-control" name="item_price" id="itemPrice"
-                                    required min="0">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Stock Quantity</label>
-                                <input type="number" class="form-control" name="item_stock" id="itemStock" required
-                                    min="0">
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Vendor</label>
-                                <select class="form-select" name="vendor_id" id="itemVendor" required>
-                                    <option value="">Select Vendor</option>
-                                    {% for v in vendors %}
-                                    <option value="{{ v.vendor_id }}">{{ v.vendor_name }}</option>
-                                    {% endfor %}
-                                </select>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Vendor</label>
+                                    <select class="form-select" name="vendor_id" id="itemVendor" required>
+                                        <option value="">Select Vendor</option>
+                                        {% for v in vendors %}
+                                        <option value="{{ v.vendor_id }}">{{ v.vendor_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -378,7 +375,7 @@
 
                         <div class="mb-3">
                             <label class="form-label">Description</label>
-                            <textarea class="form-control" name="description" id="itemDesc" rows="3"></textarea>
+                            <textarea class="form-control" name="description" id="itemDesc" rows="3" minlength="10"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -435,11 +432,24 @@
             document.querySelectorAll('.additional-cat-checkbox').forEach(cb => cb.checked = false);
             updateAdditionalCatsButton();
 
+            // Reset Stock and Vendor to be editable
+            document.getElementById('itemStock').readOnly = false;
+            document.getElementById('itemStock').classList.remove('bg-light');
+            document.getElementById('itemVendor').disabled = false;
+            document.getElementById('itemVendor').classList.remove('bg-light');
+            document.getElementById('qtyHelp').innerText = "Directly set the current stock quantity here.";
+
+            // Hide extra fields for new product
+            document.getElementById('extraFieldsRow').style.setProperty('display', 'none', 'important');
+            document.getElementById('itemPrice').removeAttribute('required');
+            document.getElementById('itemStock').removeAttribute('required');
+            document.getElementById('itemVendor').removeAttribute('required');
+
             productModal.show();
         }
 
         function openEditModal(product) {
-            document.getElementById('modalTitle').innerText = 'Edit Product Details';
+            document.getElementById('modalTitle').innerText = 'Edit Product';
             document.getElementById('productForm').action = "{{ url_for('staff_edit_product') }}";
 
             document.getElementById('itemId').value = product.item_id;
@@ -448,6 +458,18 @@
             document.getElementById('itemStock').value = product.item_stock;
             document.getElementById('itemDesc').value = product.description || '';
             document.getElementById('itemVendor').value = product.vendor_id || '';
+
+            // Show and set extra fields for edit mode
+            document.getElementById('extraFieldsRow').style.setProperty('display', 'block', 'important');
+            document.getElementById('itemPrice').setAttribute('required', '');
+
+            // Make Stock and Vendor read-only
+            document.getElementById('itemStock').readOnly = true;
+            document.getElementById('itemStock').classList.add('bg-light');
+            document.getElementById('qtyHelp').innerText = "Stock counts are updated via stock adjustment tools.";
+
+            document.getElementById('itemVendor').disabled = true;
+            document.getElementById('itemVendor').classList.add('bg-light');
 
             // Set Category
             document.getElementById('categoryId').value = product.category_id;
@@ -472,45 +494,7 @@
             productModal.show();
         }
 
-        // Global function for Additional Categories Dropdown
-        function updateAdditionalCatsButton() {
-            const checkboxes = document.querySelectorAll('.additional-cat-checkbox');
-            const btn = document.getElementById('staffAdditionalCatsDropdown');
-            const names = [];
 
-            checkboxes.forEach(cb => {
-                const label = document.querySelector(`label[for="${cb.id}"]`);
-                if (cb.checked) {
-                    label.classList.add('bg-light', 'fw-bold', 'text-primary');
-                    names.push(label.innerText.trim());
-                } else {
-                    label.classList.remove('bg-light', 'fw-bold', 'text-primary');
-                }
-            });
-
-            if (names.length > 0) {
-                btn.innerText = names.join(', ');
-            } else {
-                btn.innerText = 'Select Categories';
-            }
-        }
-
-        // Initialize Listeners Once
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('.additional-cat-checkbox').forEach(cb => {
-                cb.addEventListener('change', function () {
-                    updateAdditionalCatsButton();
-                    // Force dropdown close on selection to mimic select behavior
-                    const btn = document.getElementById('staffAdditionalCatsDropdown');
-                    try {
-                        const dd = bootstrap.Dropdown.getOrCreateInstance(btn);
-                        dd.hide();
-                    } catch (e) {
-                        btn.click(); // Fallback
-                    }
-                });
-            });
-        });
     </script>
 
 </body>

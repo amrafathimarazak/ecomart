@@ -1,0 +1,7 @@
+﻿courier_id - int - Nullable: NO
+staff_id - int - Nullable: YES
+email - varchar(25) - Nullable: NO
+courier_name - varchar(25) - Nullable: NO
+courier_addr - varchar(50) - Nullable: NO
+courier_ph - varchar(20) - Nullable: NO
+login_id - int - Nullable: YES

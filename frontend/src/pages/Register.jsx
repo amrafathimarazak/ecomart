@@ -52,7 +52,7 @@ export default function Register() {
               <input
                 type="text"
                 value={formData.firstName}
-                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, firstName: e.target.value.replace(/[^A-Za-z\s]/g, '') })}
                 style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd', outline: 'none' }}
                 onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
                 onBlur={(e) => e.target.style.borderColor = '#ddd'}
@@ -64,7 +64,7 @@ export default function Register() {
               <input
                 type="text"
                 value={formData.lastName}
-                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, lastName: e.target.value.replace(/[^A-Za-z\s]/g, '') })}
                 style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd', outline: 'none' }}
                 onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
                 onBlur={(e) => e.target.style.borderColor = '#ddd'}
@@ -91,13 +91,14 @@ export default function Register() {
             <input
               type="tel"
               value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd', outline: 'none' }}
-              onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
-              onBlur={(e) => e.target.style.borderColor = '#ddd'}
-              minLength={10}
-              maxLength={15}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+              style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem', backgroundColor: '#f9fafb' }}
+              placeholder="Enter your 10-digit phone number"
               required
+              minLength="10"
+              maxLength="10"
+              pattern="[0-9]{10}"
+              title="10-digit phone number"
             />
           </div>
 
@@ -120,11 +121,13 @@ export default function Register() {
               <input
                 type="text"
                 value={formData.pin}
-                onChange={(e) => setFormData({ ...formData, pin: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, pin: e.target.value.replace(/\\D/g, '').slice(0, 6) })}
                 style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd', outline: 'none' }}
                 onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
                 onBlur={(e) => e.target.style.borderColor = '#ddd'}
                 required
+                minLength={5}
+                maxLength={6}
                 pattern="[0-9]{5,6}"
                 title="5 or 6 digit PIN code"
               />

@@ -147,13 +147,46 @@
                         </svg>
                         My Profile
                     </a></li>
+                <li><a href="{{ url_for('staff_sales') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        Sales
+                    </a></li>
+                <li><a href="{{ url_for('staff_vendors') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4 8 4v14" />
+                            <path d="M17 21v-8H7v8" />
+                        </svg>
+                        Vendor Management
+                    </a></li>
                 <li><a href="{{ url_for('staff_inventory') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                             <line x1="3" y1="6" x2="21" y2="6" />
                             <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
-                        Inventory
+                        Product Management
+                    </a></li>
+                <li><a href="{{ url_for('staff_deliveries') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13" />
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                            <circle cx="5.5" cy="18.5" r="2.5" />
+                            <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        Delivery Management
+                    </a></li>
+                <li><a href="{{ url_for('staff_couriers') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13" />
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                            <circle cx="5.5" cy="18.5" r="2.5" />
+                            <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        Courier Management
                     </a></li>
                 <li><a href="{{ url_for('staff_orders') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -163,31 +196,13 @@
                             <line x1="16" y1="17" x2="8" y2="17" />
                             <polyline points="10 9 9 9 8 9" />
                         </svg>
-                        Orders
+                        Courier Assignment
                     </a></li>
-                <li><a href="{{ url_for('staff_deliveries') }}">
+                <li><a href="{{ url_for('staff_feedbacks') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="1" y="3" width="15" height="13" />
-                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                            <circle cx="5.5" cy="18.5" r="2.5" />
-                            <circle cx="18.5" cy="18.5" r="2.5" />
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                         </svg>
-                        Deliveries
-                    </a></li>
-                <li><a href="{{ url_for('staff_vendors') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 21h18" />
-                            <path d="M5 21V7l8-4 8 4v14" />
-                            <path d="M17 21v-8H7v8" />
-                        </svg>
-                        Vendors
-                    </a></li>
-                <li><a href="{{ url_for('staff_sales') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="12" y1="1" x2="12" y2="23" />
-                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                        </svg>
-                        Sales
+                        Feedback Management
                     </a></li>
 
                 <li><a href="{{ url_for('logout') }}" class="logout">
@@ -219,12 +234,12 @@
                             <div class="col-md-6 mb-3">
                                 <label class="form-label text-muted small fw-bold">FIRST NAME</label>
                                 <input type="text" class="form-control" name="f_name" value="{{ staff.f_name }}"
-                                    required>
+                                    required minlength="2">
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label text-muted small fw-bold">LAST NAME</label>
                                 <input type="text" class="form-control" name="l_name" value="{{ staff.l_name }}"
-                                    required>
+                                    required minlength="1">
                             </div>
                         </div>
 
@@ -236,15 +251,28 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label text-muted small fw-bold">CONTACT NUMBER</label>
-                                <input type="text" class="form-control" name="staff_phone"
-                                    value="{{ staff.staff_phone }}" required>
+                                <input type="tel" class="form-control" name="staff_phone"
+                                    value="{{ staff.staff_phone }}" required minlength="10" maxlength="10"
+                                    pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number">
                             </div>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label text-muted small fw-bold">RESIDENTIAL ADDRESS</label>
                             <textarea class="form-control" name="staff_addr" rows="3"
-                                required>{{ staff.staff_addr }}</textarea>
+                                required minlength="10">{{ staff.staff_addr }}</textarea>
+                        </div>
+
+                        <hr class="mb-4">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small fw-bold">CHANGE PASSWORD <span class="fw-normal">(Leave blank to keep current)</span></label>
+                                <input type="password" class="form-control" name="new_password" placeholder="Enter new password" minlength="8">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small fw-bold">CONFIRM NEW PASSWORD</label>
+                                <input type="password" class="form-control" name="confirm_password" placeholder="Confirm new password" minlength="8">
+                            </div>
                         </div>
 
                         <hr class="mb-4">

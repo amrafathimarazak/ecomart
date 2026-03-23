@@ -8,7 +8,7 @@ export default function Navbar() {
     const [showSearch, setShowSearch] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
-    const { cartCount, clearCart } = useCart();
+    const { cartCount, loadCart } = useCart();
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -21,7 +21,7 @@ export default function Navbar() {
 
     const handleLogout = () => {
         localStorage.removeItem('user');
-        clearCart(); // Clear the cart when user logs out
+        loadCart(); // Load the 'cart_guest' now that the user is gone
         setUser(null);
         navigate('/login');
     };

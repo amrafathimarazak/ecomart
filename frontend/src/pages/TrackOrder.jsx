@@ -31,7 +31,7 @@ function OrderDetails() {
   }, [orderId]);
 
   return (
-    <div className="container" style={{ padding: '4rem 0', minHeight: '70vh', maxWidth: '800px' }}>
+    <div className="container" style={{ padding: '4rem 0', minHeight: '70vh', maxWidth: '800px', margin: '0 auto' }}>
 
       {/* Back button */}
       <button

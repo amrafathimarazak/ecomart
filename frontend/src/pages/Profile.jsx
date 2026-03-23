@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../services/api';
+import { useCart } from '../context/CartContext';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -26,16 +27,12 @@ export default function Profile() {
 
   // Edit State
   const [isEditing, setIsEditing] = useState(false);
-  const [cancelModalOpen, setCancelModalOpen] = useState(false);
-  const [cancelOrderId, setCancelOrderId] = useState(null);
-  const [cancelReasonType, setCancelReasonType] = useState('');
-  const [cancelReason, setCancelReason] = useState('');
-  const [cancelLoading, setCancelLoading] = useState(false);
   const [formData, setFormData] = useState({
     f_name: '',
     l_name: '',
     phone: '',
     address: '',
+    email: '',
     password: ''
   });
   const [updateMsg, setUpdateMsg] = useState('');
@@ -52,10 +49,11 @@ export default function Profile() {
     // Initialize form data
     if (parsedUser.details) {
       setFormData({
-        f_name: parsedUser.details.cust_fname || parsedUser.details.f_name || '',
+        f_name: parsedUser.details.cust_fname || parsedUser.details.f_name || parsedUser.details.courier_name || '',
         l_name: parsedUser.details.cust_lname || parsedUser.details.l_name || '',
-        phone: parsedUser.details.cust_phone || parsedUser.details.staff_phone || '',
-        address: parsedUser.details.cust_address || '',
+        phone: parsedUser.details.cust_phone || parsedUser.details.staff_phone || parsedUser.details.courier_ph || '',
+        address: parsedUser.details.cust_address || parsedUser.details.courier_addr || '',
+        email: parsedUser.email || '',
         password: '' // Keep empty
       });
     }
@@ -142,9 +140,23 @@ export default function Profile() {
     }
   };
 
+  const { reorderItems } = useCart();
+
   const handleLogout = () => {
     localStorage.removeItem('user');
     window.location.href = '/login';
+  };
+
+  const handleReorder = async (orderId) => {
+    try {
+      const response = await api.get(`/api/orders/reorder/${orderId}`);
+      const items = response.data;
+      reorderItems(items);
+      navigate('/cart');
+    } catch (err) {
+      console.error("Failed to reorder", err);
+      alert("Failed to fetch order items for reorder.");
+    }
   };
 
   const handleChange = (e) => {
@@ -158,11 +170,10 @@ export default function Profile() {
         login_id: user.id,
         type: user.type,
         firstName: formData.f_name, // Mapping for backend consistency if needed
-        lastName: formData.l_name,
-        f_name: formData.f_name,    // Sending both to be safe as backend checks varied keys
         l_name: formData.l_name,
         phone: formData.phone,
         address: formData.address,
+        email: formData.email,
         password: formData.password
       };
 
@@ -173,7 +184,7 @@ export default function Profile() {
         setIsEditing(false);
 
         // Update Local Storage
-        const updatedUser = { ...user };
+        const updatedUser = { ...user, email: formData.email };
         if (!updatedUser.details) updatedUser.details = {};
 
         // Update specific fields based on type for display
@@ -186,6 +197,10 @@ export default function Profile() {
           updatedUser.details.f_name = formData.f_name;
           updatedUser.details.l_name = formData.l_name;
           updatedUser.details.staff_phone = formData.phone;
+        } else if (user.type === 'courier') {
+          updatedUser.details.courier_name = formData.f_name;
+          updatedUser.details.courier_ph = formData.phone;
+          updatedUser.details.courier_addr = formData.address;
         }
 
         localStorage.setItem('user', JSON.stringify(updatedUser));
@@ -198,36 +213,6 @@ export default function Profile() {
   };
 
   // Removed: const [activeTab, setActiveTab] = useState('personal');
-  const handleCancelOrderSubmit = async () => {
-    let finalReason = cancelReasonType === 'Other' ? cancelReason : cancelReasonType;
-    if (!finalReason.trim()) {
-      alert('Please provide a reason for cancellation.');
-      return;
-    }
-
-    setCancelLoading(true);
-    try {
-      const response = await api.post('/api/orders/cancel', {
-        order_id: cancelOrderId,
-        reason: finalReason.trim()
-      });
-      const paymentMode = response.data.payment_mode;
-      if (paymentMode === 'card') {
-        alert('Order cancelled successfully.\n\n💳 Refund Notice: Since you paid by card, your refund of the full order amount will be credited back to your card within 5–7 business days.');
-      } else {
-        alert('Order cancelled successfully. No payment was collected for this order.');
-      }
-      setCancelModalOpen(false);
-      setCancelReasonType('');
-      setCancelReason('');
-      fetchOrders();
-    } catch (err) {
-      console.error('Failed to cancel order:', err);
-      alert(err.response?.data?.error || 'Failed to cancel order. Please try again.');
-    } finally {
-      setCancelLoading(false);
-    }
-  };
 
   // Add styles for the save button
   useEffect(() => {
@@ -257,9 +242,16 @@ export default function Profile() {
   if (!user) return null;
 
   const sidebarItems = [
-    { id: 'personal', label: 'Personal Details', desc: 'Name, email, phone' },
-    { id: 'addresses', label: 'Addresses', desc: 'Manage delivery addresses' }
+    { id: 'personal', label: user.type === 'courier' ? 'Manage Profile' : 'Personal Details', desc: user.type === 'courier' ? 'Name, email, phone' : 'Name, email, phone' },
   ];
+
+  if (user.type === 'customer') {
+    sidebarItems.push({ id: 'addresses', label: 'Addresses', desc: 'Manage delivery addresses' });
+  }
+
+  if (user.type === 'courier') {
+    sidebarItems.push({ id: 'addresses', label: 'My Address', desc: 'Manage your address' });
+  }
 
   // Only show orders for customers
   if (user.type === 'customer') {
@@ -281,51 +273,126 @@ export default function Profile() {
       <div style={{ display: activeTab === 'wishlist' ? 'block' : 'grid', gridTemplateColumns: activeTab === 'wishlist' ? 'none' : 'minmax(250px, 300px) 1fr', gap: '3rem', alignItems: 'start' }}>
         {/* Sidebar Navigation */}
         {activeTab !== 'wishlist' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {sidebarItems.map(item => (
-              <div
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1rem',
-                  padding: '1.2rem',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  backgroundColor: activeTab === item.id ? '#f5f5f5' : 'transparent',
-                  borderLeft: activeTab === item.id ? '4px solid var(--color-primary)' : '4px solid transparent',
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: activeTab === item.id ? '600' : '500', color: activeTab === item.id ? 'var(--color-primary)' : 'var(--color-text-main)', marginBottom: '4px' }}>
-                    {item.label}
+          <div style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            gap: '0.8rem',
+            background: user.type === 'courier' ? '#1e3a29' : 'transparent',
+            padding: user.type === 'courier' ? '2rem 1rem' : '0',
+            borderRadius: user.type === 'courier' ? '12px' : '0',
+            color: user.type === 'courier' ? 'white' : 'inherit',
+            minHeight: user.type === 'courier' ? 'calc(100vh - 160px)' : 'auto',
+            position: user.type === 'courier' ? 'sticky' : 'static',
+            top: user.type === 'courier' ? '100px' : '0',
+            boxShadow: user.type === 'courier' ? '0 10px 30px rgba(0,0,0,0.1)' : 'none',
+            fontFamily: user.type === 'courier' ? "'Poppins', sans-serif" : 'inherit'
+          }}>
+            {user.type === 'courier' && (
+              <div style={{ marginBottom: '2.5rem', padding: '0 0.5rem' }}>
+                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.5rem', textTransform: 'uppercase' }}>
+                    Management
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.1)', padding: '6px', borderRadius: '6px' }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#888' }}>{item.desc}</div>
+                  <span style={{ fontWeight: '700', fontSize: '1rem', letterSpacing: '0.5px' }}>Courier Dashboard</span>
                 </div>
               </div>
-            ))}
+            )}
+            {/* Sidebar Navigation Items - Using <div> to avoid global <nav> CSS conflicts */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {sidebarItems.map(item => (
+                <div
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                    padding: '1.2rem',
+                    borderRadius: '10px',
+                    cursor: 'pointer',
+                    backgroundColor: activeTab === item.id 
+                      ? (user.type === 'courier' ? 'rgba(255,255,255,0.2)' : '#f5f5f5') 
+                      : 'transparent',
+                    borderLeft: user.type === 'courier' ? 'none' : (activeTab === item.id ? '4px solid var(--color-primary)' : '4px solid transparent'),
+                    color: activeTab === item.id 
+                      ? (user.type === 'courier' ? 'white' : 'var(--color-primary)') 
+                      : (user.type === 'courier' ? 'rgba(255,255,255,0.7)' : 'inherit'),
+                    transition: 'all 0.2s ease',
+                    fontWeight: activeTab === item.id ? '600' : '500'
+                  }}
+                >
+                  <div>
+                    <div style={{ marginBottom: '2px' }}>
+                      {item.label}
+                    </div>
+                    <div style={{ fontSize: '0.75rem', opacity: 0.6 }}>{item.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {user.type === 'courier' && (
+              <button
+                onClick={() => navigate('/courier/dashboard')}
+                style={{
+                  marginTop: 'auto',
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px',
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                  fontSize: '0.85rem',
+                  width: '100%',
+                  textAlign: 'center',
+                  transition: 'all 0.2s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)'}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                BACK TO DASHBOARD
+              </button>
+            )}
 
             <button
               onClick={handleLogout}
               style={{
-                marginTop: '1.5rem',
-                backgroundColor: '#dc3545',
-                color: 'white',
-                border: 'none',
-                padding: '1rem',
-                borderRadius: '8px',
+                marginTop: user.type === 'courier' ? '0.8rem' : '1.5rem',
+                backgroundColor: user.type === 'courier' ? 'transparent' : '#dc3545',
+                color: user.type === 'courier' ? '#fb7185' : 'white',
+                border: user.type === 'courier' ? 'none' : 'none',
+                padding: user.type === 'courier' ? '12px' : '1rem',
+                borderRadius: '10px',
                 cursor: 'pointer',
                 fontWeight: '600',
-                fontSize: '1rem',
+                fontSize: user.type === 'courier' ? '0.85rem' : '0.9rem',
                 width: '100%',
-                textAlign: 'center',
-                transition: 'background-color 0.2s',
+                textAlign: user.type === 'courier' ? 'left' : 'center',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px'
               }}
-              onMouseOver={(e) => e.target.style.backgroundColor = '#c82333'}
-              onMouseOut={(e) => e.target.style.backgroundColor = '#dc3545'}
+              onMouseOver={(e) => {
+                if (user.type === 'courier') e.target.style.background = 'rgba(255,0,0,0.05)';
+                else e.target.style.backgroundColor = '#c82333';
+              }}
+              onMouseOut={(e) => {
+                if (user.type === 'courier') e.target.style.background = 'transparent';
+                else e.target.style.backgroundColor = '#dc3545';
+              }}
             >
+              {user.type === 'courier' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>}
               LOGOUT
             </button>
           </div>
@@ -343,20 +410,24 @@ export default function Profile() {
               </h2>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>First Name</label>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>
+                    {user.type === 'courier' ? 'Full Name' : 'First Name'}
+                  </label>
                   <input type="text" name="f_name" value={formData.f_name} onChange={handleChange} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' }} />
                 </div>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>Last Name</label>
-                  <input type="text" name="l_name" value={formData.l_name} onChange={handleChange} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' }} />
-                </div>
+                {user.type !== 'courier' && (
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>Last Name</label>
+                    <input type="text" name="l_name" value={formData.l_name} onChange={handleChange} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' }} />
+                  </div>
+                )}
                 <div>
                   <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>Phone Number</label>
-                  <input type="text" name="phone" value={formData.phone} onChange={handleChange} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' }} />
+                  <input type="tel" name="phone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength="10" minLength="10" pattern="[0-9]{10}" title="10-digit phone number" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' }} />
                 </div>
                 <div>
                   <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>Email ID</label>
-                  <input type="email" value={user.email} disabled style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', backgroundColor: '#f9f9f9', color: '#666', fontSize: '1rem' }} />
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' }} />
                 </div>
 
                 <div style={{ gridColumn: '1 / -1', marginTop: '1.5rem' }}>
@@ -377,7 +448,7 @@ export default function Profile() {
 
               {user.type === 'customer' ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) minmax(350px, 400px)', gap: '3rem', alignItems: 'start' }}>
-
+                  {/* ... customer address logic remains ... */}
                   {/* List of Addresses */}
                   <div>
                     <h3 style={{ fontSize: '1.1rem', marginBottom: '1.5rem', color: '#555' }}>Saved Addresses</h3>
@@ -447,7 +518,21 @@ export default function Profile() {
                       </button>
                     </form>
                   </div>
-
+                </div>
+              ) : user.type === 'courier' ? (
+                <div style={{ maxWidth: '600px' }}>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: '#666', fontWeight: '500' }}>Current Address</label>
+                    <textarea
+                      name="address"
+                      value={formData.address}
+                      onChange={handleChange}
+                      rows="4"
+                      style={{ width: '100%', padding: '1rem', borderRadius: '8px', border: '1px solid #ddd', fontSize: '1rem', resize: 'vertical' }}
+                      placeholder="Your delivery home base address"
+                    />
+                  </div>
+                  <button onClick={handleSave} className="profile-save-btn">SAVE ADDRESS</button>
                 </div>
               ) : (
                 <p style={{ color: '#888' }}>Staff members do not have delivery addresses.</p>
@@ -484,54 +569,52 @@ export default function Profile() {
                               padding: '0.4rem 1rem',
                               borderRadius: '20px',
                               fontSize: '0.85rem',
-                              background: order.status === 'Delivered' ? '#d4edda' : order.status === 'Cancelled' ? '#f8d7da' : '#fff3cd',
-                              color: order.status === 'Delivered' ? '#155724' : order.status === 'Cancelled' ? '#721c24' : '#856404',
+                              background: order.status === 'Delivered' ? '#d4edda' :
+                                          order.status === 'Out for Delivery' ? '#cce5ff' :
+                                          order.status === 'Cancelled' ? '#f8d7da' : '#fff3cd',
+                              color: order.status === 'Delivered' ? '#155724' :
+                                     order.status === 'Out for Delivery' ? '#004085' :
+                                     order.status === 'Cancelled' ? '#721c24' : '#856404',
                               fontWeight: '500'
                             }}>
                               {order.status}
                             </span>
-                            {(order.status === 'ordered' || order.status === 'Processing') && (
-                              <button
-                                onClick={() => {
-                                  setCancelOrderId(order.order_id);
-                                  setCancelModalOpen(true);
-                                }}
-                                style={{
-                                  padding: '0.3rem 0.8rem',
-                                  fontSize: '0.8rem',
-                                  color: '#dc3545',
-                                  background: 'none',
-                                  border: '1px solid #dc3545',
-                                  borderRadius: '4px',
-                                  cursor: 'pointer',
-                                  transition: 'all 0.2s',
-                                  opacity: 0.8
-                                }}
-                                onMouseOver={(e) => { e.currentTarget.style.background = '#dc3545'; e.currentTarget.style.color = 'white'; }}
-                                onMouseOut={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = '#dc3545'; }}
-                              >
-                                Cancel
-                              </button>
-                            )}
-                            {order.status !== 'Cancelled' && (
-                              <button
-                                onClick={() => navigate(`/track-order?order_id=${order.order_id}`)}
-                                style={{
-                                  padding: '0.3rem 0.8rem',
-                                  fontSize: '0.8rem',
-                                  color: 'var(--color-primary)',
-                                  background: 'none',
-                                  border: '1px solid var(--color-primary)',
-                                  borderRadius: '4px',
-                                  cursor: 'pointer',
-                                  transition: 'all 0.2s',
-                                }}
-                                onMouseOver={(e) => { e.currentTarget.style.background = 'var(--color-primary)'; e.currentTarget.style.color = 'white'; }}
-                                onMouseOut={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--color-primary)'; }}
-                              >
-                                View Details
-                              </button>
-                            )}
+
+                            <button
+                              onClick={() => navigate(`/track-order?order_id=${order.order_id}`)}
+                              style={{
+                                padding: '0.3rem 0.8rem',
+                                fontSize: '0.8rem',
+                                color: 'var(--color-primary)',
+                                background: 'none',
+                                border: '1px solid var(--color-primary)',
+                                borderRadius: '4px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s',
+                              }}
+                              onMouseOver={(e) => { e.currentTarget.style.background = 'var(--color-primary)'; e.currentTarget.style.color = 'white'; }}
+                              onMouseOut={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--color-primary)'; }}
+                            >
+                              View Details
+                            </button>
+
+                            <button
+                              onClick={() => handleReorder(order.order_id)}
+                              style={{
+                                padding: '0.3rem 0.8rem',
+                                fontSize: '0.8rem',
+                                color: '#10b981',
+                                background: 'none',
+                                border: '1px solid #10b981',
+                                borderRadius: '4px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s',
+                              }}
+                              onMouseOver={(e) => { e.currentTarget.style.background = '#10b981'; e.currentTarget.style.color = 'white'; }}
+                              onMouseOut={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = '#10b981'; }}
+                            >
+                              Reorder
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -553,54 +636,7 @@ export default function Profile() {
                 </div>
               )}
 
-              {/* Cancel Order Modal */}
-              {cancelModalOpen && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, animation: 'fadeIn 0.2s' }}>
-                  <div style={{ background: 'white', padding: '2rem', borderRadius: '8px', maxWidth: '400px', width: '90%' }}>
-                    <h3 style={{ marginTop: 0, color: 'var(--color-text-main)', marginBottom: '1rem' }}>Cancel Order #{cancelOrderId}</h3>
-                    <p style={{ fontSize: '0.9rem', color: '#666', marginBottom: '1.5rem' }}>
-                      Why are you cancelling this order?
-                    </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', marginBottom: '1.5rem' }}>
-                      {['Found a better price elsewhere', 'Changed my mind', 'Ordered by mistake', 'Shipping takes too long', 'Other'].map(reason => (
-                        <label key={reason} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.95rem' }}>
-                          <input type="radio" name="cancelReason" value={reason} checked={cancelReasonType === reason} onChange={(e) => setCancelReasonType(e.target.value)} />
-                          {reason}
-                        </label>
-                      ))}
-                    </div>
-                    {cancelReasonType === 'Other' && (
-                      <textarea
-                        value={cancelReason}
-                        onChange={(e) => setCancelReason(e.target.value)}
-                        placeholder="Please specify..."
-                        rows="3"
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '4px', border: '1px solid #ccc', marginBottom: '1.5rem', resize: 'vertical' }}
-                      ></textarea>
-                    )}
-                    <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-                      <button
-                        onClick={() => {
-                          setCancelModalOpen(false);
-                          setCancelReasonType('');
-                          setCancelReason('');
-                        }}
-                        style={{ padding: '0.6rem 1.2rem', background: '#f5f5f5', border: 'none', borderRadius: '4px', cursor: 'pointer', color: '#333' }}
-                        disabled={cancelLoading}
-                      >
-                        Keep Order
-                      </button>
-                      <button
-                        onClick={handleCancelOrderSubmit}
-                        style={{ padding: '0.6rem 1.2rem', background: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                        disabled={cancelLoading || !cancelReasonType || (cancelReasonType === 'Other' && !cancelReason.trim())}
-                      >
-                        {cancelLoading ? 'Cancelling...' : 'Confirm Cancel'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+
             </div>
           )}
 
